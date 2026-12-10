@@ -7,7 +7,7 @@ Sitio para aprender diseño de sistemas, AWS y algoritmos de forma visual e inte
 ```bash
 npm install
 npm run dev
-# abre http://localhost:3000/diseno-sistemas/load-balancers
+# abre http://localhost:3012/diseno-sistemas/load-balancers
 ```
 
 ## Estructura
