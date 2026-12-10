@@ -27,6 +27,14 @@ export const tracks: Track[] = [
     accent: "var(--track-diseno)",
     lessons: [
       {
+        slug: "fundamentos",
+        title: "Fundamentos: pensar en escala",
+        summary:
+          "Requisitos, latencia y throughput, escalado vertical y horizontal, CAP y estimaciones con una calculadora interactiva.",
+        week: 1,
+        minutes: 25,
+      },
+      {
         slug: "load-balancers",
         title: "Load balancers",
         summary:

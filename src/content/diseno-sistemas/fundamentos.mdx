@@ -1,0 +1,124 @@
+## El problema
+
+En una entrevista te dicen "diseña Twitter" y tienes 45 minutos. El error más común es empezar a dibujar cajas de inmediato. Un buen diseño empieza con preguntas: **¿qué tiene que hacer el sistema, para cuántos usuarios y qué tan rápido?** Sin esos números no sabes si te basta un servidor o necesitas mil.
+
+Esta lección te da las cuatro herramientas para responder antes de dibujar: requisitos, latencia y throughput, formas de escalar y estimaciones rápidas.
+
+<Callout type="idea" title="Analogía: construir un restaurante">
+  Antes de diseñar la cocina preguntas qué vas a servir (requisitos funcionales), para cuántos comensales y en cuánto tiempo debe salir cada plato (no funcionales). Una cocina para 20 personas y una para 2 000 no se parecen en nada, aunque sirvan el mismo menú.
+</Callout>
+
+## Requisitos funcionales y no funcionales
+
+| | Funcionales | No funcionales |
+| --- | --- | --- |
+| **Qué describen** | Lo que el sistema **hace** | Qué tan **bien** lo hace |
+| **Forma típica** | "El usuario puede…" | Números: escala, latencia, disponibilidad |
+| **Ejemplo en Twitter** | Publicar un tweet, seguir a alguien, ver su timeline | 100 M de usuarios diarios, timeline en menos de 200 ms, 99,99 % de disponibilidad |
+| **Qué deciden** | Las APIs y las entidades | La arquitectura: cachés, réplicas, colas |
+
+Los funcionales te dicen **qué** construir. Los no funcionales te dicen **cómo**, y son los que separan un CRUD de un diseño de sistemas.
+
+<Quiz
+  question="¿Cuál de estos es un requisito NO funcional?"
+  options={[
+    { text: "El usuario puede subir una foto de perfil", why: "Describe algo que el sistema hace: es funcional." },
+    { text: "Las fotos deben cargar en menos de 300 ms en el 99 % de los casos", correct: true, why: "Describe qué tan rápido, no qué. Además está medido en un percentil, que es como se expresan bien los requisitos de latencia." },
+    { text: "El usuario puede borrar su cuenta", why: "Es una acción del sistema: funcional." },
+  ]}
+/>
+
+## Latencia y throughput
+
+Son dos medidas distintas que se confunden mucho:
+
+- **Latencia:** cuánto tarda **una** petición de principio a fin. Se mide en ms, idealmente como percentiles (p50, p99).
+- **Throughput:** cuántas peticiones atiende el sistema **por segundo**.
+
+<Callout type="idea" title="Analogía: una autopista">
+  La latencia es cuánto tarda un carro en recorrerla. El throughput es cuántos carros pasan por hora. Agregar carriles sube el throughput, pero no hace que cada carro llegue antes. Subir el límite de velocidad baja la latencia.
+</Callout>
+
+Para razonar sobre latencia necesitas una intuición de qué es rápido y qué es lento. Esta escala te la da: cambia a **"Si 1 ns fuera 1 s"** y mira la diferencia entre leer de memoria y cruzar el océano.
+
+<LatencyLadder />
+
+<Callout type="reto" title="Retos">
+  1. ¿Cuántas veces más lento es leer al azar de un SSD que leer de la RAM? Esa es la razón de ser de una caché.
+  2. Una página hace 10 llamadas en serie a otro servicio del mismo datacenter. ¿Cuál es la latencia mínima solo por la red? ¿Qué cambia si las haces en paralelo?
+  3. Tus usuarios están en Bogotá y tu servidor en Virginia. ¿Cuánto tiempo pierde cada petición solo en viajar? ¿Qué pieza de arquitectura lo reduciría?
+</Callout>
+
+## Escalar: vertical u horizontal
+
+Cuando un servidor no da abasto hay dos caminos. Recórrelos paso a paso:
+
+<ScaleStory />
+
+| | Vertical (scale up) | Horizontal (scale out) |
+| --- | --- | --- |
+| **Qué haces** | Una máquina más grande | Más máquinas iguales |
+| **Cambios en el código** | Ninguno | La app no debe guardar estado local |
+| **Límite** | El tamaño máximo de máquina | Prácticamente ninguno |
+| **Si falla una máquina** | Cae todo | Pierdes una fracción de capacidad |
+| **Costo** | Crece más rápido que la potencia | Crece de forma lineal |
+| **En AWS** | Cambiar el tipo de instancia EC2 | Auto Scaling Group detrás de un ALB |
+
+En la práctica se combinan: escalas verticalmente mientras es barato y simple (sobre todo la base de datos), y horizontalmente los servidores de aplicación.
+
+## Disponibilidad o consistencia: primera mirada a CAP
+
+En un sistema distribuido, la red entre máquinas **puede fallar** (una partición). Cuando pasa, tienes que elegir:
+
+- **Consistencia (C):** todos ven el mismo dato. Si no puedo garantizarlo, prefiero devolver un error.
+- **Disponibilidad (A):** siempre respondo, aunque el dato pueda estar un poco desactualizado.
+
+El teorema CAP dice que durante una partición (P) no puedes tener las dos. Como las particiones son inevitables, la pregunta real en un diseño es: **cuando la red falle, ¿prefiero equivocarme o no responder?**
+
+<Quiz
+  question="Estás diseñando el contador de likes de una red social. Durante una partición de red, ¿qué priorizas?"
+  options={[
+    { text: "Consistencia: mejor mostrar un error que un número de likes desactualizado", why: "Un error por un contador de likes es peor experiencia que ver 1 203 en lugar de 1 207 durante unos segundos." },
+    { text: "Disponibilidad: mostrar el número aunque esté un poco atrasado", correct: true, why: "Un like de más o de menos por un rato no le hace daño a nadie. Se acepta consistencia eventual." },
+  ]}
+/>
+
+<Quiz
+  question="¿Y el saldo de una cuenta bancaria al hacer una transferencia?"
+  options={[
+    { text: "Consistencia", correct: true, why: "Mostrar un saldo equivocado podría permitir gastar el mismo dinero dos veces. Aquí es mejor fallar que equivocarse." },
+    { text: "Disponibilidad", why: "Un saldo desactualizado puede causar pérdidas reales de dinero." },
+  ]}
+/>
+
+Esto lo verás a fondo en la semana 7 con PACELC y los modelos de consistencia.
+
+## Estimaciones back-of-the-envelope
+
+Son cuentas rápidas, con números redondos, para saber el orden de magnitud. No buscas precisión: buscas saber si hablamos de 10, 1 000 o 1 000 000 de peticiones por segundo, porque cada salto cambia el diseño.
+
+Los atajos que más se usan:
+
+- **Un día tiene ~86 400 s, redondea a 100 000 (10⁵).** Así, 1 M de peticiones al día son unas 10 por segundo.
+- **Potencias de 1 000:** KB → MB → GB → TB → PB.
+- **El pico** suele ser 2 a 5 veces el promedio.
+- **Un servidor de aplicación** típico atiende del orden de cientos a pocos miles de peticiones por segundo, según lo que haga cada una.
+
+Prueba con los ejemplos o mueve tú los valores:
+
+<EstimationCalculator />
+
+<Callout type="reto" title="El ejercicio de tu plan: Twitter con 100 M de usuarios diarios">
+  1. Elige el preset **Twitter**. Cada usuario publica 2 tweets al día y lee 100. ¿Cuántas escrituras y lecturas por segundo salen? Deberías llegar a unas 2,3 K escrituras/s y 116 K lecturas/s.
+  2. ¿Cuántas veces más lecturas que escrituras hay? ¿Qué te dice eso sobre dónde poner caché?
+  3. Con 1 KB por tweet, ¿cuánto ocupa un día? ¿Y 5 años? (Unos 200 GB al día y 365 TB en 5 años.) ¿Cabe en una sola base de datos?
+  4. Sube el tamaño a 100 KB, como si cada tweet llevara una imagen. ¿Qué pasa con el almacenamiento? Por eso las imágenes van a un almacenamiento de objetos como S3, no a la base de datos.
+</Callout>
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo empezar cualquier diseño">
+  "Antes de dibujar, quiero confirmar los requisitos. Funcionales: publicar, seguir y ver el timeline. No funcionales: 100 M de usuarios diarios, lecturas mucho más frecuentes que escrituras, timeline en menos de 200 ms y prefiero disponibilidad sobre consistencia estricta. Eso da unas 2 K escrituras y 100 K lecturas por segundo, con picos de 3 veces. Con esa relación de lectura y escritura, el diseño va a girar alrededor de la caché."
+</Callout>
+
+**En resumen:** primero los requisitos, después los números. Los números (latencias, QPS, almacenamiento) te dicen qué piezas necesitas, y la pregunta de CAP te dice cómo deben comportarse cuando algo falle.

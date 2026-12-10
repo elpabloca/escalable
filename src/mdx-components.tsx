@@ -3,6 +3,9 @@ import Callout from "@/components/lesson/Callout";
 import Quiz from "@/components/lesson/Quiz";
 import LoadBalancerSim from "@/components/interactive/LoadBalancerSim";
 import ScalingStory from "@/components/stories/ScalingStory";
+import ScaleStory from "@/components/stories/ScaleStory";
+import LatencyLadder from "@/components/interactive/LatencyLadder";
+import EstimationCalculator from "@/components/interactive/EstimationCalculator";
 
 // Componentes disponibles en cualquier lección .mdx sin importarlos.
 const components: MDXComponents = {
@@ -10,6 +13,9 @@ const components: MDXComponents = {
   Quiz,
   LoadBalancerSim,
   ScalingStory,
+  ScaleStory,
+  LatencyLadder,
+  EstimationCalculator,
   h2: (props) => <h2 className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props} />,
   h3: (props) => <h3 className="mt-10 mb-3 font-display text-xl font-semibold" {...props} />,
   p: (props) => <p className="my-4 text-[17px] leading-8 text-ink/85" {...props} />,
