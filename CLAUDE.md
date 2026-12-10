@@ -21,7 +21,8 @@ Sitio de Juan para aprender diseño de sistemas, AWS y estructuras de datos y al
 ## Estructura
 
 ```
-src/lib/lessons.ts               registro de rutas (tracks) y lecciones
+src/lib/lessons.ts               registro de rutas (tracks) y temario completo de cada una
+src/lib/progress.ts              progreso del usuario en localStorage (lecciones completadas, quizzes)
 src/content/<track>/<slug>.mdx   texto de cada lección
 src/components/interactive/      simulaciones ("use client")
 src/components/lesson/           Callout, Quiz y otras piezas reutilizables
@@ -44,7 +45,7 @@ Mismo patrón siempre (ver `src/content/diseno-sistemas/load-balancers.mdx` como
 7. **Para la entrevista** en `<Callout type="entrevista">`: cómo decirlo en un diseño.
 8. **Conexión con AWS** cuando aplique (qué servicio implementa el concepto).
 
-Para agregar una lección: crear el `.mdx`, registrarlo en `src/lib/lessons.ts` y, si tiene simulación nueva, registrar el componente en `src/mdx-components.tsx`.
+Cada ruta en `src/lib/lessons.ts` lista todas sus lecciones en orden; el número de lección sale de la posición (en el sitio se habla de "lección N", no de semanas). Las que no tienen `slug` salen como "próximamente". Para publicar una: crear el `.mdx` y agregar `slug`, `summary` y `minutes` a su entrada; si tiene simulación nueva, registrar el componente en `src/mdx-components.tsx`. Los `##` de la lección arman su índice lateral, así que cada sección importante debe ser un `##`.
 
 ## Reglas para las simulaciones
 

@@ -2,12 +2,25 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { progress, quizKey, useProgress } from "@/lib/progress";
+import { useLessonId } from "./LessonContext";
 
 type Option = { text: string; correct?: boolean; why: string };
 
 export default function Quiz({ question, options }: { question: string; options: Option[] }) {
-  const [picked, setPicked] = useState<number | null>(null);
+  // Dentro de una lección la respuesta se guarda en el progreso; fuera de ella, solo en memoria.
+  const lessonId = useLessonId();
+  const key = lessonId ? quizKey(lessonId, question) : null;
+  const saved = useProgress().quizzes;
+  const [localPicked, setLocalPicked] = useState<number | null>(null);
+  const stored = key ? saved[key]?.picked : undefined;
+  const picked = key ? (stored !== undefined && stored < options.length ? stored : null) : localPicked;
   const answered = picked !== null;
+
+  const setPicked = (i: number | null) => {
+    if (!key) return setLocalPicked(i);
+    progress.setQuiz(key, i === null ? null : { picked: i, correct: Boolean(options[i].correct) });
+  };
 
   return (
     <div className="not-prose my-8 rounded-2xl border border-line bg-panel p-6">

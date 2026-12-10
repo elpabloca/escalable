@@ -1,3 +1,4 @@
+import { isValidElement, type ReactNode } from "react";
 import type { MDXComponents } from "mdx/types";
 import Callout from "@/components/lesson/Callout";
 import Quiz from "@/components/lesson/Quiz";
@@ -6,6 +7,23 @@ import ScalingStory from "@/components/stories/ScalingStory";
 import ScaleStory from "@/components/stories/ScaleStory";
 import LatencyLadder from "@/components/interactive/LatencyLadder";
 import EstimationCalculator from "@/components/interactive/EstimationCalculator";
+
+function textOf(node: ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (isValidElement<{ children?: ReactNode }>(node)) return textOf(node.props.children);
+  return "";
+}
+
+/** "Capa 4 vs capa 7" → "capa-4-vs-capa-7": id de cada sección para el índice de la lección. */
+function slugify(text: string) {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 // Componentes disponibles en cualquier lección .mdx sin importarlos.
 const components: MDXComponents = {
@@ -16,7 +34,11 @@ const components: MDXComponents = {
   ScaleStory,
   LatencyLadder,
   EstimationCalculator,
-  h2: (props) => <h2 className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props} />,
+  h2: ({ children, ...props }) => (
+    <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
+      {children}
+    </h2>
+  ),
   h3: (props) => <h3 className="mt-10 mb-3 font-display text-xl font-semibold" {...props} />,
   p: (props) => <p className="my-4 text-[17px] leading-8 text-ink/85" {...props} />,
   ul: (props) => <ul className="my-4 ml-6 list-disc space-y-2 text-[17px] leading-7 text-ink/85 marker:text-accent" {...props} />,

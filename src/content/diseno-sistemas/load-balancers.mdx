@@ -35,7 +35,7 @@ Cada punto es una petición de un usuario. Los **azules** son peticiones normale
 | **IP hash** | Misma IP del cliente → mismo servidor | Necesitas "sesiones pegajosas" | Agregas o quitas servidores: se remapea casi todo |
 
 <Callout type="ojo" title="El detalle del IP hash">
-  Si haces `hash(ip) % N` y pasas de 4 a 5 servidores, casi todos los usuarios cambian de servidor. Eso se resuelve con **consistent hashing**, que verás en la semana 5.
+  Si haces `hash(ip) % N` y pasas de 4 a 5 servidores, casi todos los usuarios cambian de servidor. Eso se resuelve con **consistent hashing**, que verás en la lección de replicación y sharding.
 </Callout>
 
 ## Health checks: saber quién está vivo

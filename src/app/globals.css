@@ -69,6 +69,12 @@ html {
   color-scheme: light dark;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   background-color: var(--paper);
   background-image: radial-gradient(var(--dot) 1px, transparent 1px);
