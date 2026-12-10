@@ -147,7 +147,7 @@ export default function LoadBalancerSim() {
   const pulse = healthChecks ? Math.max(0, 1 - (sim.t - sim.lastHealthCheck) / 700) : 0;
 
   return (
-    <div className="not-prose my-8 overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 text-slate-100 shadow-xl dark:border-slate-800">
+    <div className="not-prose my-10 overflow-hidden rounded-3xl border border-line bg-[#0c0e13] text-slate-100 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.5)]">
       {/* Diagrama */}
       <svg viewBox="0 0 800 380" className="block w-full" role="img" aria-label="Simulación de un load balancer repartiendo peticiones entre cuatro servidores">
         {/* Conexiones */}

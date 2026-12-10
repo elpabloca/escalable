@@ -12,28 +12,33 @@ export default async function TrackPage({ params }: PageProps<"/[track]">) {
   if (!track) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-16">
-      <div className={`mb-6 h-2 w-16 rounded-full bg-gradient-to-r ${track.accent}`} />
-      <h1 className="text-4xl font-bold tracking-tight">{track.title}</h1>
-      <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{track.description}</p>
+    <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
+      <p className="font-mono text-sm" style={{ color: track.accent }}>
+        ruta · 12 semanas
+      </p>
+      <h1 className="mt-3 font-display text-5xl font-bold tracking-tight">{track.title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-muted">{track.description}</p>
 
       {track.lessons.length === 0 ? (
-        <p className="mt-10 rounded-xl border border-dashed border-slate-300 p-6 text-slate-500 dark:border-slate-700">
+        <p className="mt-12 rounded-3xl border border-dashed border-line bg-panel/60 p-8 text-muted">
           Todavía no hay lecciones aquí. Vienen pronto.
         </p>
       ) : (
-        <ol className="mt-10 space-y-4">
+        <ol className="mt-12 space-y-4">
           {track.lessons.map((l) => (
             <li key={l.slug}>
               <Link
                 href={`/${track.slug}/${l.slug}`}
-                className="block rounded-xl border border-slate-200 p-5 transition hover:border-sky-400 dark:border-slate-800"
+                className="group flex gap-5 rounded-3xl border border-line bg-panel p-6 transition hover:border-ink/25"
               >
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Semana {l.week} · {l.minutes} min
-                </p>
-                <h2 className="mt-1 text-lg font-semibold">{l.title}</h2>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{l.summary}</p>
+                <span className="font-mono text-3xl font-medium tabular-nums" style={{ color: track.accent }}>
+                  {String(l.week).padStart(2, "0")}
+                </span>
+                <span>
+                  <span className="block font-mono text-xs text-muted">semana {l.week} · {l.minutes} min</span>
+                  <span className="mt-1 block font-display text-xl font-semibold">{l.title}</span>
+                  <span className="mt-1 block text-[15px] text-muted">{l.summary}</span>
+                </span>
               </Link>
             </li>
           ))}

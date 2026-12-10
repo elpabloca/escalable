@@ -10,25 +10,25 @@ export default function Quiz({ question, options }: { question: string; options:
   const answered = picked !== null;
 
   return (
-    <div className="not-prose my-6 rounded-xl border border-slate-200 p-5 dark:border-slate-800">
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Pon a prueba tu intuición</p>
-      <p className="mb-4 font-medium">{question}</p>
+    <div className="not-prose my-8 rounded-2xl border border-line bg-panel p-6">
+      <p className="mb-2 font-mono text-xs text-accent">Pon a prueba tu intuición</p>
+      <p className="mb-4 font-display text-lg font-semibold">{question}</p>
       <div className="space-y-2">
         {options.map((o, i) => {
           const isPicked = picked === i;
           const tone = !answered
-            ? "border-slate-200 hover:border-sky-400 dark:border-slate-700"
+            ? "border-line hover:border-accent"
             : o.correct
-              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40"
+              ? "border-emerald-500 bg-emerald-500/10"
               : isPicked
-                ? "border-red-500 bg-red-50 dark:bg-red-950/40"
-                : "border-slate-200 opacity-60 dark:border-slate-800";
+                ? "border-red-500 bg-red-500/10"
+                : "border-line opacity-50";
           return (
             <button
               key={i}
               disabled={answered}
               onClick={() => setPicked(i)}
-              className={`block w-full rounded-lg border px-4 py-2.5 text-left text-sm transition ${tone}`}
+              className={`block min-h-11 w-full rounded-xl border px-4 py-3 text-left text-sm transition ${tone}`}
             >
               {o.text}
               <AnimatePresence>
@@ -36,7 +36,7 @@ export default function Quiz({ question, options }: { question: string; options:
                   <motion.span
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: "auto" }}
-                    className="mt-1 block text-slate-600 dark:text-slate-400"
+                    className="mt-1 block text-muted"
                   >
                     {o.correct ? "✅ " : "❌ "}
                     {o.why}
@@ -48,7 +48,7 @@ export default function Quiz({ question, options }: { question: string; options:
         })}
       </div>
       {answered && (
-        <button onClick={() => setPicked(null)} className="mt-3 text-sm text-sky-600 hover:underline dark:text-sky-400">
+        <button onClick={() => setPicked(null)} className="mt-4 text-sm text-accent hover:underline">
           Intentar de nuevo
         </button>
       )}
