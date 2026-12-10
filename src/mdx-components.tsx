@@ -2,27 +2,29 @@ import type { MDXComponents } from "mdx/types";
 import Callout from "@/components/lesson/Callout";
 import Quiz from "@/components/lesson/Quiz";
 import LoadBalancerSim from "@/components/interactive/LoadBalancerSim";
+import ScalingStory from "@/components/stories/ScalingStory";
 
 // Componentes disponibles en cualquier lección .mdx sin importarlos.
 const components: MDXComponents = {
   Callout,
   Quiz,
   LoadBalancerSim,
-  h2: (props) => <h2 className="mt-12 mb-4 scroll-mt-20 text-2xl font-bold tracking-tight" {...props} />,
-  h3: (props) => <h3 className="mt-8 mb-3 text-lg font-semibold" {...props} />,
-  p: (props) => <p className="my-4 leading-7 text-slate-700 dark:text-slate-300" {...props} />,
-  ul: (props) => <ul className="my-4 ml-6 list-disc space-y-1.5 text-slate-700 dark:text-slate-300" {...props} />,
-  ol: (props) => <ol className="my-4 ml-6 list-decimal space-y-1.5 text-slate-700 dark:text-slate-300" {...props} />,
-  strong: (props) => <strong className="font-semibold text-slate-900 dark:text-white" {...props} />,
-  a: (props) => <a className="text-sky-600 underline underline-offset-2 dark:text-sky-400" {...props} />,
-  code: (props) => <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-slate-800" {...props} />,
+  ScalingStory,
+  h2: (props) => <h2 className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props} />,
+  h3: (props) => <h3 className="mt-10 mb-3 font-display text-xl font-semibold" {...props} />,
+  p: (props) => <p className="my-4 text-[17px] leading-8 text-ink/85" {...props} />,
+  ul: (props) => <ul className="my-4 ml-6 list-disc space-y-2 text-[17px] leading-7 text-ink/85 marker:text-accent" {...props} />,
+  ol: (props) => <ol className="my-4 ml-6 list-decimal space-y-2 text-[17px] leading-7 text-ink/85 marker:font-mono marker:text-accent" {...props} />,
+  strong: (props) => <strong className="font-semibold text-ink" {...props} />,
+  a: (props) => <a className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent" {...props} />,
+  code: (props) => <code className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.85em]" {...props} />,
   table: (props) => (
-    <div className="my-6 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+    <div className="not-prose my-8 overflow-x-auto rounded-2xl border border-line bg-panel">
       <table className="w-full text-left text-sm" {...props} />
     </div>
   ),
-  th: (props) => <th className="bg-slate-50 px-4 py-2 font-semibold dark:bg-slate-900" {...props} />,
-  td: (props) => <td className="border-t border-slate-200 px-4 py-2 align-top dark:border-slate-800" {...props} />,
+  th: (props) => <th className="border-b border-line px-4 py-3 font-display font-semibold whitespace-nowrap" {...props} />,
+  td: (props) => <td className="border-t border-line px-4 py-3 align-top text-ink/80" {...props} />,
 };
 
 export function useMDXComponents(): MDXComponents {

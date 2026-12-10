@@ -14,7 +14,7 @@ export type Track = {
   slug: string;
   title: string;
   description: string;
-  accent: string; // clase de color de Tailwind para el acento
+  accent: string; // color CSS del acento de la ruta
   lessons: Lesson[];
 };
 
@@ -24,7 +24,7 @@ export const tracks: Track[] = [
     title: "Diseño de sistemas",
     description:
       "Cómo se construyen sistemas que escalan: redes, bases de datos, caché, colas y sistemas distribuidos.",
-    accent: "from-sky-500 to-indigo-500",
+    accent: "var(--track-diseno)",
     lessons: [
       {
         slug: "load-balancers",
@@ -41,7 +41,7 @@ export const tracks: Track[] = [
     title: "AWS y la nube",
     description:
       "Los servicios de AWS explicados con diagramas, y cómo practicarlos en local antes de pagar.",
-    accent: "from-amber-500 to-orange-500",
+    accent: "var(--track-aws)",
     lessons: [],
   },
   {
@@ -49,7 +49,7 @@ export const tracks: Track[] = [
     title: "Estructuras de datos y algoritmos",
     description:
       "Arrays, árboles, grafos y algoritmos clásicos, paso a paso y animados.",
-    accent: "from-emerald-500 to-teal-500",
+    accent: "var(--track-algoritmos)",
     lessons: [],
   },
 ];

@@ -22,16 +22,16 @@ export default async function LessonPage({ params }: PageProps<"/[track]/[slug]"
   const { default: Content } = await import(`@/content/${track.slug}/${lesson.slug}.mdx`);
 
   return (
-    <article className="mx-auto max-w-3xl px-6 py-14">
-      <Link href={`/${track.slug}`} className="text-sm text-slate-500 hover:text-slate-900 dark:hover:text-white">
-        ← {track.title}
+    <article className="mx-auto max-w-3xl px-5 py-14 sm:px-8">
+      <Link href={`/${track.slug}`} className="font-mono text-sm text-muted hover:text-ink">
+        ← {track.title.toLowerCase()}
       </Link>
-      <p className="mt-6 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        Semana {lesson.week} · {lesson.minutes} min
+      <p className="mt-8 font-mono text-sm" style={{ color: track.accent }}>
+        semana {lesson.week} · {lesson.minutes} min
       </p>
-      <h1 className="mt-2 text-4xl font-bold tracking-tight">{lesson.title}</h1>
-      <p className="mt-3 text-lg text-slate-600 dark:text-slate-400">{lesson.summary}</p>
-      <div className="mt-6">
+      <h1 className="mt-2 font-display text-5xl font-bold tracking-tight text-balance">{lesson.title}</h1>
+      <p className="mt-4 text-xl leading-relaxed text-muted">{lesson.summary}</p>
+      <div className="mt-8">
         <Content />
       </div>
     </article>

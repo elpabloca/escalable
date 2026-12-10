@@ -1,10 +1,10 @@
 ## El problema
 
-Tu aplicación vive en un solo servidor y funciona bien… hasta que un día llegan 10 veces más usuarios. El servidor se satura, las respuestas tardan segundos y, si ese servidor se cae, **se cae todo**.
+Tu aplicación vive en un solo servidor y funciona bien… hasta que un día llegan 10 veces más usuarios. Recorre el diagrama paso a paso (con los botones o con las flechas del teclado) para ver cómo se llega al **load balancer**.
 
-La solución obvia es poner más servidores (escalado horizontal). Pero eso abre una pregunta nueva: **¿quién decide a qué servidor va cada petición?** Los usuarios solo conocen una dirección, `miapp.com`.
+<ScalingStory />
 
-Ese "alguien" es el **load balancer**: un componente que se pone delante de tus servidores, recibe todas las peticiones y las reparte.
+El load balancer es un componente que se pone delante de tus servidores, recibe todas las peticiones y decide a cuál va cada una. Los usuarios siguen viendo una sola dirección, `miapp.com`.
 
 <Callout type="idea" title="Analogía: las cajas del supermercado">
   Imagina un supermercado con cuatro cajas y una persona en la entrada de la fila que te dice "ve a la caja 3". Esa persona es el load balancer. Puede mandarte por turnos, a la caja con menos gente, o al azar. Y si una cajera se va a su descanso, la persona de la fila debería enterarse para no mandar gente ahí.

@@ -1,34 +1,63 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Escalable", template: "%s · Escalable" },
-  description: "Diseño de sistemas, nube y algoritmos explicados de forma visual e interactiva.",
+  title: { default: "Escalable · Diseño de sistemas interactivo", template: "%s · Escalable" },
+  description:
+    "Diseño de sistemas, AWS y algoritmos explicados con diagramas isométricos paso a paso y simulaciones que puedes romper.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
-          <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
-            <Link href="/" className="font-semibold tracking-tight">
+        <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
+          <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
+            <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
+              <Logo />
               Escalable
             </Link>
-            <div className="flex gap-5 text-sm text-slate-600 dark:text-slate-400">
-              <Link href="/diseno-sistemas" className="hover:text-slate-900 dark:hover:text-white">Diseño</Link>
-              <Link href="/aws" className="hover:text-slate-900 dark:hover:text-white">AWS</Link>
-              <Link href="/algoritmos" className="hover:text-slate-900 dark:hover:text-white">Algoritmos</Link>
+            <div className="flex text-sm sm:gap-1">
+              {[
+                ["/diseno-sistemas", "Diseño", "bg-diseno"],
+                ["/aws", "AWS", "bg-aws"],
+                ["/algoritmos", "Algoritmos", "bg-algoritmos"],
+              ].map(([href, label, dot]) => (
+                <Link key={href} href={href} className="flex items-center gap-2 rounded-full px-2 py-2 text-muted transition hover:bg-line/60 hover:text-ink sm:px-3">
+                  <span className={`hidden h-2 w-2 rounded-full sm:block ${dot}`} />
+                  {label}
+                </Link>
+              ))}
             </div>
           </nav>
         </header>
         <main className="flex-1">{children}</main>
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-muted sm:px-8">
+            <span>Escalable · aprender sistemas viéndolos funcionar</span>
+            <a href="https://github.com/elpabloca/escalable" className="hover:text-ink">Código en GitHub</a>
+          </div>
+        </footer>
       </body>
     </html>
+  );
+}
+
+/** Logo: tres bloques isométricos que crecen. */
+function Logo() {
+  return (
+    <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
+      <path d="M4 22 L9 19.5 L14 22 L9 24.5 Z" fill="var(--accent)" opacity="0.45" />
+      <path d="M10 17 L15 14.5 L20 17 L15 19.5 Z" fill="var(--accent)" opacity="0.7" />
+      <path d="M16 12 L21 9.5 L26 12 L21 14.5 Z" fill="var(--accent)" />
+      <path d="M16 12 L16 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.85" />
+      <path d="M26 12 L26 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.6" />
+    </svg>
   );
 }
