@@ -1,0 +1,3 @@
+#!/bin/sh
+# Después de "git pull" (merge o fast-forward): reconstruye el contenedor en segundo plano.
+exec "$(git rev-parse --show-toplevel)/.githooks/redeploy-background"

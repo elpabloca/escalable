@@ -1,0 +1,6 @@
+#!/bin/sh
+# Lanza scripts/docker-redeploy.sh sin bloquear git; la salida queda en .git/docker-redeploy.log
+ROOT=$(git rev-parse --show-toplevel)
+GITDIR=$(git rev-parse --absolute-git-dir)
+nohup "$ROOT/scripts/docker-redeploy.sh" >> "$GITDIR/docker-redeploy.log" 2>&1 &
+echo "Reconstruyendo el contenedor Docker en segundo plano (log: .git/docker-redeploy.log)"
