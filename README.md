@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Aprende Sistemas
 
-## Getting Started
+Sitio para aprender diseño de sistemas, AWS y algoritmos de forma visual e interactiva.
 
-First, run the development server:
+## Arrancar
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# abre http://localhost:3000/diseno-sistemas/load-balancers
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estructura
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/                      rutas (Next.js App Router)
+    page.tsx                portada con las tres rutas
+    [track]/page.tsx        índice de lecciones de una ruta
+    [track]/[slug]/page.tsx página de lección (carga el .mdx)
+  content/<track>/<slug>.mdx  el texto de cada lección (Markdown + componentes)
+  components/interactive/   simulaciones (LoadBalancerSim, …)
+  components/lesson/        piezas reutilizables: Callout, Quiz
+  lib/lessons.ts            registro de rutas y lecciones
+  mdx-components.tsx        componentes disponibles en todos los .mdx
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Agregar una lección
 
-## Learn More
+1. Crea `src/content/<track>/<slug>.mdx`.
+2. Añade su entrada en `src/lib/lessons.ts`.
+3. Si necesita una simulación nueva, créala en `src/components/interactive/` y regístrala en `src/mdx-components.tsx`.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Cada lección sigue el mismo patrón: el problema, una analogía, la simulación, retos guiados, conceptos, quiz y cómo decirlo en una entrevista.

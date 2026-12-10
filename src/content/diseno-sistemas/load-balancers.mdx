@@ -1,0 +1,83 @@
+## El problema
+
+Tu aplicación vive en un solo servidor y funciona bien… hasta que un día llegan 10 veces más usuarios. El servidor se satura, las respuestas tardan segundos y, si ese servidor se cae, **se cae todo**.
+
+La solución obvia es poner más servidores (escalado horizontal). Pero eso abre una pregunta nueva: **¿quién decide a qué servidor va cada petición?** Los usuarios solo conocen una dirección, `miapp.com`.
+
+Ese "alguien" es el **load balancer**: un componente que se pone delante de tus servidores, recibe todas las peticiones y las reparte.
+
+<Callout type="idea" title="Analogía: las cajas del supermercado">
+  Imagina un supermercado con cuatro cajas y una persona en la entrada de la fila que te dice "ve a la caja 3". Esa persona es el load balancer. Puede mandarte por turnos, a la caja con menos gente, o al azar. Y si una cajera se va a su descanso, la persona de la fila debería enterarse para no mandar gente ahí.
+</Callout>
+
+## Juega con él
+
+Cada punto es una petición de un usuario. Los **azules** son peticiones normales (rápidas) y los **naranjas** son pesadas (por ejemplo, generar un reporte). Cuando el servidor termina, la respuesta regresa en **verde**. Haz clic en un servidor para "tumbarlo".
+
+<LoadBalancerSim />
+
+<Callout type="reto" title="Retos (hazlos en orden)">
+  1. Con **Round robin**, sube las peticiones pesadas a 40 %. Observa las barras de carga: ¿se reparten parejo? ¿Por qué un servidor puede acabar saturado aunque reciba el mismo número de peticiones?
+  2. Cambia a **Least connections** sin tocar nada más. ¿Qué pasa con las barras?
+  3. Apaga los **health checks** y tumba el servidor 2. Mira el contador de fallidas y el % de éxito.
+  4. Ahora enciende los health checks y repite. ¿Cuántas peticiones se pierden antes de que el load balancer "se dé cuenta"? ¿De qué depende ese número?
+  5. Tumba los cuatro servidores. ¿Qué debería hacer un load balancer en ese caso?
+</Callout>
+
+## Los algoritmos de reparto
+
+| Algoritmo | Cómo decide | Funciona bien cuando… | Falla cuando… |
+| --- | --- | --- | --- |
+| **Round robin** | Por turnos: 1, 2, 3, 4, 1… | Todas las peticiones cuestan lo mismo | Hay peticiones pesadas: se acumulan en un servidor |
+| **Weighted round robin** | Turnos, pero los servidores grandes reciben más | Tienes máquinas de distinto tamaño | Igual que round robin con cargas desiguales |
+| **Least connections** | Al que tenga menos conexiones abiertas | Las peticiones duran tiempos muy distintos | El LB no tiene visibilidad de la carga real (CPU, memoria) |
+| **Aleatorio** | Al azar | Mucho tráfico y servidores iguales | Poco tráfico: el azar puede ser injusto |
+| **IP hash** | Misma IP del cliente → mismo servidor | Necesitas "sesiones pegajosas" | Agregas o quitas servidores: se remapea casi todo |
+
+<Callout type="ojo" title="El detalle del IP hash">
+  Si haces `hash(ip) % N` y pasas de 4 a 5 servidores, casi todos los usuarios cambian de servidor. Eso se resuelve con **consistent hashing**, que verás en la semana 5.
+</Callout>
+
+## Health checks: saber quién está vivo
+
+Un load balancer que no sabe si un servidor está caído le seguirá mandando tráfico, y esas peticiones fallarán. Por eso cada pocos segundos hace un **health check**: una petición pequeña (por ejemplo `GET /health`) a cada servidor. Si no responde varias veces seguidas, lo saca de la rotación; cuando vuelve a responder, lo regresa.
+
+El trade-off está en el intervalo:
+
+- **Intervalo corto** (1 s): detectas fallos rápido, pero generas más tráfico y puedes sacar servidores por un simple pico momentáneo.
+- **Intervalo largo** (30 s): menos ruido, pero durante ese tiempo una parte de tus usuarios ve errores.
+
+En el simulador el intervalo es de 2 segundos: por eso en el reto 4 todavía se pierden algunas peticiones.
+
+## Capa 4 vs capa 7
+
+Los load balancers se clasifican según qué tanto "leen" de la petición:
+
+- **Capa 4 (transporte):** solo ve IPs y puertos TCP/UDP. Es muy rápido, pero no sabe qué URL pediste. Ejemplo en AWS: **Network Load Balancer**.
+- **Capa 7 (aplicación):** lee la petición HTTP completa, así que puede mandar `/api/*` a unos servidores y `/imagenes/*` a otros, terminar TLS o leer cookies. Es más flexible y un poco más costoso. Ejemplo en AWS: **Application Load Balancer**.
+
+<Quiz
+  question="Tienes un servicio donde algunas peticiones tardan 50 ms y otras 8 segundos (exportar un PDF). ¿Qué algoritmo eliges?"
+  options={[
+    { text: "Round robin", why: "Reparte el número de peticiones, no el trabajo. Un servidor que recibe varias exportaciones seguidas se satura." },
+    { text: "Least connections", correct: true, why: "Las peticiones largas mantienen la conexión abierta, así que el LB ve qué servidor está ocupado y lo evita." },
+    { text: "IP hash", why: "Ata a cada usuario a un servidor, pero no tiene en cuenta cuánto trabajo tiene ese servidor." },
+  ]}
+/>
+
+<Quiz
+  question="El load balancer es ahora la puerta de entrada de todo. ¿Qué problema nuevo creaste?"
+  options={[
+    { text: "Ninguno, los load balancers no fallan", why: "Todo componente puede fallar." },
+    { text: "Es un punto único de falla (SPOF)", correct: true, why: "Si cae, cae todo. Por eso se usan pares activo-pasivo, varios LB detrás de DNS, o servicios gestionados como el ALB de AWS, que ya son redundantes." },
+    { text: "Los servidores ya no pueden usar HTTPS", why: "Sí pueden; además, el LB puede terminar TLS por ellos." },
+  ]}
+/>
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo mencionarlo en un diseño">
+  "Pongo un load balancer de capa 7 delante de los servidores de aplicación, que no guardan estado, con health checks y least connections. Para que el LB no sea un punto único de falla uso uno gestionado o un par redundante. Si necesito sesiones, las guardo en Redis en lugar de usar sticky sessions, para poder agregar y quitar servidores libremente."
+</Callout>
+
+**En resumen:** el load balancer reparte el tráfico, detecta servidores caídos y te permite escalar horizontalmente. Elige el algoritmo según cuánto varían tus peticiones, y recuerda que él mismo necesita redundancia.
