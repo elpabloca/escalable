@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { lessonId, publishedLessons, tracks } from "@/lib/lessons";
+import { lessonId, publishedLessons, stations, tracks } from "@/lib/lessons";
 import HeroScene from "@/components/stories/HeroScene";
-import { ContinueButton, TrackCardStatus } from "@/components/progress/ProgressBits";
+import { ContinueButton, TrackLine } from "@/components/progress/ProgressBits";
 
 export default function Home() {
   const all = tracks.flatMap((t) =>
@@ -11,17 +11,16 @@ export default function Home() {
     <div>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-14 pb-10 sm:px-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:pt-20">
         <div>
-          <p className="font-mono text-sm text-accent">diseño de sistemas · aws · algoritmos</p>
-          <h1 className="mt-4 font-display text-5xl leading-[1.02] font-bold tracking-tight text-balance sm:text-6xl">
+          <h1 className="font-display text-5xl leading-[1.02] font-bold tracking-tight text-balance sm:text-6xl">
             Mira cómo escalan los sistemas.
           </h1>
-          <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">
+          <p className="mt-5 max-w-md text-lg leading-relaxed text-pretty text-muted">
             Lecciones con diagramas que recorres paso a paso y simulaciones que puedes romper: apaga servidores, satura colas, cambia algoritmos y mira qué pasa.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
             <ContinueButton lessons={all} first={all[0]} />
-            <Link href="#rutas" className="flex h-12 items-center rounded-full border border-line bg-panel px-6 font-medium transition hover:border-ink/30">
-              Ver las rutas
+            <Link href="#rutas" className="font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-ink hover:decoration-ink/40">
+              Ver las tres rutas
             </Link>
           </div>
         </div>
@@ -32,21 +31,20 @@ export default function Home() {
 
       <section id="rutas" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-10 pb-24 sm:px-8">
         <h2 className="font-display text-3xl font-bold tracking-tight">Tres rutas, lección por lección</h2>
+        <p className="mt-2 max-w-xl text-muted">Cada punto de la línea es una lección, en orden. Las que tienen anillo ya están publicadas; las huecas vienen en camino.</p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {tracks.map((t) => (
             <Link
               key={t.slug}
               href={`/${t.slug}`}
-              className="group relative overflow-hidden rounded-3xl border border-line bg-panel p-7 transition hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(15,23,42,0.45)]"
+              className="group flex flex-col rounded-3xl border border-line bg-panel p-7 transition-[border-color,box-shadow] hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(15,23,42,0.5)]"
             >
-              <span className="absolute inset-x-0 top-0 h-1" style={{ background: t.accent }} />
-              <h3 className="font-display text-2xl font-semibold tracking-tight">{t.title}</h3>
-              <p className="mt-3 text-[15px] leading-relaxed text-muted">{t.description}</p>
-              <TrackCardStatus
-                ids={publishedLessons(t).map(({ lesson }) => lessonId(t.slug, lesson.slug))}
-                total={t.lessons.length}
-                accent={t.accent}
-              />
+              <h3 className="flex items-start gap-2.5 font-display text-2xl font-semibold tracking-tight">
+                <span aria-hidden className="mt-2.5 h-3 w-3 shrink-0 rounded-[3px]" style={{ background: t.accent }} />
+                {t.title}
+              </h3>
+              <p className="mt-3 text-[15px] leading-relaxed text-pretty text-muted">{t.description}</p>
+              <TrackLine stations={stations(t)} accent={t.accent} summary className="mt-auto pt-7" />
             </Link>
           ))}
         </div>

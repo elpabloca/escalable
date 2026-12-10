@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getTrack, isPublished, lessonId, publishedLessons, tracks, type Lesson } from "@/lib/lessons";
-import { LessonCheck, TrackProgress } from "@/components/progress/ProgressBits";
+import { getTrack, isPublished, lessonId, stations, tracks, type Lesson } from "@/lib/lessons";
+import { LessonCheck, TrackLine } from "@/components/progress/ProgressBits";
 
 export function generateStaticParams() {
   return tracks.map((t) => ({ track: t.slug }));
@@ -11,7 +11,6 @@ export default async function TrackPage({ params }: PageProps<"/[track]">) {
   const { track: slug } = await params;
   const track = getTrack(slug);
   if (!track) notFound();
-  const ids = publishedLessons(track).map(({ lesson }) => lessonId(track.slug, lesson.slug));
   // Un sistema puede practicarse en varias lecciones (p. ej. el URL Shortener se retoma con bases de datos).
   const designMap = new Map<string, number[]>();
   track.lessons.forEach((lesson, i) => lesson.designs?.forEach((name) => designMap.set(name, [...(designMap.get(name) ?? []), i + 1])));
@@ -19,12 +18,9 @@ export default async function TrackPage({ params }: PageProps<"/[track]">) {
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
-      <p className="font-mono text-sm" style={{ color: track.accent }}>
-        ruta · {track.lessons.length} lecciones
-      </p>
-      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">{track.title}</h1>
-      <p className="mt-4 text-lg leading-relaxed text-muted">{track.description}</p>
-      <TrackProgress ids={ids} total={track.lessons.length} accent={track.accent} />
+      <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl">{track.title}</h1>
+      <p className="mt-4 text-lg leading-relaxed text-pretty text-muted">{track.description}</p>
+      <TrackLine stations={stations(track, "anchor")} accent={track.accent} summary className="mt-10 max-w-xl" />
 
       {designs.length > 0 && (
         <section

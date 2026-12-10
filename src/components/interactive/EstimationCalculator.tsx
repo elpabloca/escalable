@@ -99,14 +99,14 @@ export default function EstimationCalculator() {
           <Field label="Tamaño de cada escritura" value={bytes(p.sizeKB * 1000)}>
             <input type="range" min={0.1} max={100} step={0.1} value={p.sizeKB} onChange={(e) => set({ sizeKB: Number(e.target.value) })} className="w-full accent-[var(--accent)]" />
           </Field>
-          <div className="grid grid-cols-3 gap-4">
-            <Field label="Pico" value={`×${peak}`}>
+          <div className="space-y-5 border-t border-dashed border-line pt-5">
+            <Field label="Pico sobre el promedio" value={`× ${peak}`}>
               <input type="range" min={1} max={10} step={1} value={peak} onChange={(e) => setPeak(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
             </Field>
-            <Field label="Años" value={`${years}`}>
+            <Field label="Años guardando datos" value={`${years}`}>
               <input type="range" min={1} max={10} step={1} value={years} onChange={(e) => setYears(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
             </Field>
-            <Field label="QPS c/u" value={compact(capacity)}>
+            <Field label="Peticiones/s por servidor" value={compact(capacity)}>
               <input type="range" min={100} max={10000} step={100} value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full accent-[var(--accent)]" />
             </Field>
           </div>
@@ -122,8 +122,8 @@ export default function EstimationCalculator() {
           </div>
 
           <div className="mt-5 rounded-2xl border border-line bg-panel">
-            <div className="flex items-baseline justify-between px-4 pt-3">
-              <p className="font-mono text-xs text-muted">servidores de aplicación para el pico</p>
+            <div className="flex items-baseline justify-between gap-3 px-4 pt-3">
+              <p className="text-sm text-muted">Servidores para aguantar el pico</p>
               <p className="font-display text-2xl font-bold tabular-nums">{compact(servers)}</p>
             </div>
             <IsoScene nodes={nodes} frame={frame} ariaLabel={`${servers} servidores necesarios`} />
@@ -142,7 +142,7 @@ function Field({ label, value, children }: { label: string; value: string; child
     <label className="block">
       <span className="flex items-baseline justify-between gap-2 text-sm">
         <span className="text-muted">{label}</span>
-        <span className="font-mono font-medium tabular-nums">{value}</span>
+        <span className="shrink-0 font-mono font-medium whitespace-nowrap tabular-nums">{value}</span>
       </span>
       <span className="mt-1 block">{children}</span>
     </label>

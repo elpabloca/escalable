@@ -77,7 +77,7 @@ Los load balancers se clasifican según qué tanto "leen" de la petición:
 ## Para la entrevista
 
 <Callout type="entrevista" title="Cómo mencionarlo en un diseño">
-  "Pongo un load balancer de capa 7 delante de los servidores de aplicación, que no guardan estado, con health checks y least connections. Para que el LB no sea un punto único de falla uso uno gestionado o un par redundante. Si necesito sesiones, las guardo en Redis en lugar de usar sticky sessions, para poder agregar y quitar servidores libremente."
+  “Pongo un load balancer de capa 7 delante de los servidores de aplicación, que no guardan estado, con health checks y least connections. Para que el LB no sea un punto único de falla uso uno gestionado o un par redundante. Si necesito sesiones, las guardo en Redis en lugar de usar sticky sessions, para poder agregar y quitar servidores libremente.”
 </Callout>
 
 **En resumen:** el load balancer reparte el tráfico, detecta servidores caídos y te permite escalar horizontalmente. Elige el algoritmo según cuánto varían tus peticiones, y recuerda que él mismo necesita redundancia.

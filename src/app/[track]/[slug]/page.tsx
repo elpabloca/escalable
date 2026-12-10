@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLesson, lessonId, publishedLessons, tracks } from "@/lib/lessons";
+import { getLesson, lessonId, publishedLessons, stations, tracks } from "@/lib/lessons";
 import { LessonProvider } from "@/components/lesson/LessonContext";
 import LessonToc from "@/components/lesson/LessonToc";
 import LessonEnd from "@/components/lesson/LessonEnd";
+import { TrackLine } from "@/components/progress/ProgressBits";
 
 export function generateStaticParams() {
   return tracks.flatMap((t) => publishedLessons(t).map(({ lesson }) => ({ track: t.slug, slug: lesson.slug })));
@@ -30,11 +31,13 @@ export default async function LessonPage({ params }: PageProps<"/[track]/[slug]"
       <div className="hidden xl:block" />
 
       <article data-lesson-article className="mx-auto w-full max-w-3xl min-w-0 px-5 pt-14 pb-28 sm:px-8 xl:pb-14">
-        <Link href={`/${track.slug}`} className="font-mono text-sm text-muted hover:text-ink">
-          ← {track.title.toLowerCase()}
+        <Link href={`/${track.slug}`} className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-ink">
+          <span aria-hidden className="h-2.5 w-2.5 rounded-[3px]" style={{ background: track.accent }} />
+          {track.title}
         </Link>
-        <p className="mt-8 font-mono text-sm" style={{ color: track.accent }}>
-          lección {number} de {track.lessons.length} · {lesson.minutes} min
+        <TrackLine stations={stations(track, "lesson")} accent={track.accent} current={number} className="mt-5 max-w-sm" />
+        <p className="mt-8 text-sm text-muted">
+          Lección {number} de {track.lessons.length}, unos {lesson.minutes} minutos
         </p>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight text-balance sm:text-5xl">{lesson.title}</h1>
         <p className="mt-4 text-xl leading-relaxed text-muted">{lesson.summary}</p>

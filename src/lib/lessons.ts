@@ -252,3 +252,32 @@ export function getLesson(trackSlug: string, lessonSlug: string) {
     upcoming: upcoming && !isPublished(upcoming) ? { lesson: upcoming, number: index + 2 } : undefined,
   };
 }
+
+/** Una lección vista como estación de la línea de su ruta. */
+export type Station = {
+  number: number;
+  title: string;
+  /** Id de progreso; solo las publicadas lo tienen. */
+  id?: string;
+  /** A dónde lleva la estación, si es un enlace. */
+  href?: string;
+};
+
+/**
+ * Estaciones de una ruta. `link` decide el enlace: "lesson" lleva a las
+ * publicadas y a la ruta para las demás; "anchor" baja a la tarjeta de la
+ * lección en la página de la ruta; "none" no enlaza (p. ej. dentro de otra tarjeta-enlace).
+ */
+export function stations(track: Track, link: "lesson" | "anchor" | "none" = "none"): Station[] {
+  return track.lessons.map((lesson, i) => {
+    const number = i + 1;
+    const published = isPublished(lesson);
+    const href =
+      link === "none"
+        ? undefined
+        : link === "lesson" && published
+          ? `/${track.slug}/${lesson.slug}`
+          : `/${track.slug}#leccion-${number}`;
+    return { number, title: lesson.title, id: published ? lessonId(track.slug, lesson.slug) : undefined, href };
+  });
+}
