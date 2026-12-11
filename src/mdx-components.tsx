@@ -10,6 +10,8 @@ import EstimationCalculator from "@/components/interactive/EstimationCalculator"
 import InterviewTimeline from "@/components/interactive/InterviewTimeline";
 import NotesAppStory from "@/components/stories/NotesAppStory";
 import Solution from "@/components/lesson/Solution";
+import EventualConsistencySim from "@/components/interactive/EventualConsistencySim";
+import { IgConsistency, IgFunctional, IgNonFunctional } from "@/components/stories/InstagramAnswer";
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -40,6 +42,10 @@ const components: MDXComponents = {
   InterviewTimeline,
   NotesAppStory,
   Solution,
+  IgFunctional,
+  IgNonFunctional,
+  IgConsistency,
+  EventualConsistencySim,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}
@@ -50,7 +56,28 @@ const components: MDXComponents = {
   ul: (props) => <ul className="my-4 ml-6 list-disc space-y-2 text-[17px] leading-7 text-ink/85 marker:text-accent" {...props} />,
   ol: (props) => <ol className="my-4 ml-6 list-decimal space-y-2 text-[17px] leading-7 text-ink/85 marker:font-mono marker:text-accent" {...props} />,
   strong: (props) => <strong className="font-semibold text-ink" {...props} />,
-  a: (props) => <a className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent" {...props} />,
+  a: ({ href = "", children, ...props }) => {
+    // Los enlaces a otros sitios se abren en otra pestaña para no perder la lección.
+    const external = /^https?:\/\//.test(href);
+    return (
+      <a
+        href={href}
+        className="text-accent underline decoration-accent/30 underline-offset-4 hover:decoration-accent"
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        {...props}
+      >
+        {children}
+        {external && (
+          <>
+            <span aria-hidden className="ml-0.5 inline-block text-[0.8em] no-underline">
+              ↗
+            </span>
+            <span className="sr-only"> (se abre en otra pestaña)</span>
+          </>
+        )}
+      </a>
+    );
+  },
   code: (props) => <code className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.85em]" {...props} />,
   table: (props) => (
     <div className="not-prose my-8 overflow-x-auto rounded-2xl border border-line bg-panel">

@@ -67,10 +67,61 @@ Dedica de 30 a 40 minutos a estas dos lecturas de Hello Interview. Ahora que ya 
 <Solution>
   **Funcionales:** subir una foto con descripción, seguir a otras personas y ver un feed con las fotos de quienes sigues. También valen dar like o comentar.
 
+  <IgFunctional />
+
   **No funcionales:** el feed carga en menos de 500 ms; las fotos subidas no se pierden nunca (alta durabilidad); el sistema soporta cientos de millones de usuarios diarios, con muchas más lecturas que escrituras.
 
+  <IgNonFunctional />
+
   **Like al instante o siempre disponible:** disponibilidad. Si un like tarda unos segundos en aparecer para otra persona, nadie sale perjudicado; si la app deja de responder, todos los usuarios lo notan. Por eso un contador de likes acepta **consistencia eventual**. En cambio, una foto subida sí debe guardarse de forma segura antes de confirmarle al usuario que se publicó.
+
+  <IgConsistency />
+
+  ¿Qué significa exactamente "consistencia eventual"? Lo ves justo debajo, con una simulación.
 </Solution>
+
+## Qué es la consistencia eventual
+
+Para responder rápido en todo el mundo y no perder datos si un servidor se cae, los sistemas grandes guardan **varias copias** de cada dato, a veces en continentes distintos. El problema es que un cambio no puede llegar a todas las copias en el mismo instante: primero se escribe en una y después viaja a las demás.
+
+La **consistencia eventual** es aceptar ese desfase. Mientras el cambio viaja, dos personas pueden ver valores distintos, pero el sistema garantiza que, **si dejan de llegar cambios, todas las copias terminan con el mismo valor**. Ese "terminan" es lo eventual: no dice cuándo, solo que pasará. Al tiempo en que las copias no coinciden se le llama **ventana de inconsistencia**, y en la práctica suele ser de milisegundos a pocos segundos.
+
+<Callout type="idea" title="Analogía: un cambio de plan en el grupo familiar">
+  Escribes en el grupo de WhatsApp de la familia: "el almuerzo es a la 1, no a las 12". Tu hermana lo lee al instante; tu tío, una hora después. En esa hora, cada uno tiene una versión distinta del plan, pero nadie dejó de poder usar WhatsApp. Al final, todos saben que es a la 1. Eso es consistencia eventual.
+</Callout>
+
+Aquí el contador de likes está copiado en tres ciudades. Los likes se escriben en Bogotá y viajan a Virginia y Fráncfort:
+
+<EventualConsistencySim />
+
+<Callout type="reto" title="Retos con la simulación">
+  1. Da un like y mira la **ventana de inconsistencia**. ¿Por qué Fráncfort se pone al día después de Virginia?
+  2. Sube el retraso a 5 s y da tres likes seguidos. ¿Qué número ve cada persona mientras tanto? ¿Alguna llega a ver un número que nunca existió?
+  3. **Corta la red** y da dos likes. ¿Bogotá sigue respondiendo? Con consistencia fuerte, ¿qué tendría que hacer Bogotá en este momento?
+  4. Reconecta la red. ¿Se perdió algún like?
+</Callout>
+
+Lo opuesto es la **consistencia fuerte**: nadie ve un cambio hasta que todas las copias lo tienen. Es más fácil de razonar, pero cobra su precio en espera y en disponibilidad.
+
+| | Consistencia fuerte | Consistencia eventual |
+| --- | --- | --- |
+| Qué ve quien lee | Siempre el último valor | Puede ver un valor viejo por un rato |
+| Velocidad | Más lenta: espera a que las copias confirmen | Más rápida: responde la copia más cercana |
+| Si la red entre copias falla | Responde con error o espera | Sigue respondiendo con lo que tiene |
+| Ejemplos | Saldo bancario, inventario del último asiento de un vuelo | Likes, vistas de un video, foto de perfil, DNS |
+
+Un truco muy usado es combinar las dos para quien escribe: Ana ve su like al instante (lee su propia escritura) aunque el resto del mundo lo vea unos segundos después. Así la app se siente inmediata sin pagar el costo de la consistencia fuerte para todos.
+
+<Quiz
+  question="¿Cuál de estos datos puede usar consistencia eventual sin problema?"
+  options={[
+    { text: "El saldo de una cuenta antes de aprobar una transferencia", why: "Si una copia vieja muestra más saldo del real, podrías gastar el mismo dinero dos veces. Necesita consistencia fuerte." },
+    { text: "El número de vistas de un video", correct: true, why: "Si dos personas ven 1 203 y 1 207 durante unos segundos, nadie sale perjudicado. Lo importante es que el número termine siendo correcto." },
+    { text: "El último asiento disponible en un vuelo", why: "Con copias desfasadas, dos personas podrían reservar el mismo asiento. Ese tipo de reserva necesita consistencia fuerte." },
+  ]}
+/>
+
+**En AWS:** en **DynamoDB** las lecturas son eventualmente consistentes por defecto; si pides `ConsistentRead`, obtienes el último valor, pero cada lectura cuesta el doble de capacidad. **Route 53** y el DNS en general son eventualmente consistentes: un cambio tarda lo que dure el TTL en llegar a todos. En cambio, **S3** ofrece consistencia fuerte al leer justo después de escribir.
 
 ## Para la entrevista
 

@@ -41,7 +41,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-muted sm:px-8">
             <span>Escalable · aprender sistemas viéndolos funcionar</span>
-            <a href="https://github.com/elpabloca/escalable" className="hover:text-ink">Código en GitHub</a>
+            <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+              Código en GitHub <span aria-hidden>↗</span>
+              <span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
           </div>
         </footer>
       </body>
