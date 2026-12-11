@@ -9,8 +9,9 @@ import LatencyLadder from "@/components/interactive/LatencyLadder";
 import EstimationCalculator from "@/components/interactive/EstimationCalculator";
 import InterviewTimeline from "@/components/interactive/InterviewTimeline";
 import NotesAppStory from "@/components/stories/NotesAppStory";
-import Solution from "@/components/lesson/Solution";
+import Solution, { SolutionPart } from "@/components/lesson/Solution";
 import EventualConsistencySim from "@/components/interactive/EventualConsistencySim";
+import StrongConsistencySim from "@/components/interactive/StrongConsistencySim";
 import { IgConsistency, IgFunctional, IgNonFunctional } from "@/components/stories/InstagramAnswer";
 
 function textOf(node: ReactNode): string {
@@ -42,10 +43,12 @@ const components: MDXComponents = {
   InterviewTimeline,
   NotesAppStory,
   Solution,
+  SolutionPart,
   IgFunctional,
   IgNonFunctional,
   IgConsistency,
   EventualConsistencySim,
+  StrongConsistencySim,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}
