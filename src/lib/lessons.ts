@@ -45,6 +45,15 @@ export const tracks: Track[] = [
     topicsLabel: "Conceptos",
     lessons: [
       {
+        slug: "que-es-diseno-de-sistemas",
+        title: "Qué es el diseño de sistemas",
+        summary:
+          "Qué significa diseñar un sistema, cómo cambia el diseño con la escala y cómo es una entrevista, fase por fase.",
+        minutes: 20,
+        topics: ["Trade-offs", "Escala", "Formato de la entrevista", "Qué evalúan"],
+        note: "Ejercicio: requisitos de Instagram.",
+      },
+      {
         slug: "fundamentos",
         title: "Fundamentos: pensar en escala",
         summary:

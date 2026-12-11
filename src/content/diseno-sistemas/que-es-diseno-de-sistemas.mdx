@@ -1,0 +1,81 @@
+## La idea central
+
+Diseñar un sistema es decidir **qué piezas usar** (servidores, bases de datos, cachés, colas) y **cómo conectarlas** para cumplir unos requisitos a cierta escala.
+
+No hay una respuesta correcta. Hay decisiones con ventajas y costos, los **trade-offs**, y lo que importa es que sepas justificarlas: por qué elegiste esta pieza, qué problema resuelve y qué alternativa descartaste.
+
+<Callout type="idea" title="Analogía: un arquitecto de casas">
+  Un arquitecto no diseña igual una cabaña que un edificio de 40 pisos, aunque en los dos la gente duerma, cocine y se bañe. Las necesidades son las mismas; la escala cambia los materiales, la estructura y lo que puede fallar.
+</Callout>
+
+## Misma app, otra escala
+
+Mira cómo los mismos requisitos llevan a diseños distintos según cuántos usuarios hay. Avanza con los botones o con las flechas del teclado.
+
+<NotesAppStory />
+
+Fíjate en que el primer diseño **no está mal**: para 100 usuarios, agregar un load balancer y réplicas sería gastar dinero y complejidad sin ninguna razón. Diseñar bien es elegir lo justo para la escala que tienes, y saber qué cambiarías cuando crezca.
+
+## Cómo es la entrevista
+
+Duran entre 45 y 60 minutos. Te dan algo abierto, como "diseña un acortador de URLs", y esperan que **tú lleves la conversación**. La forma más usada de organizarla son cinco fases. Recórrelas:
+
+<InterviewTimeline />
+
+Los dos errores más comunes, en cualquier nivel:
+
+1. **Empezar a dibujar cajas sin preguntar.** Sin requisitos no sabes si estás diseñando para 100 usuarios o para 100 millones.
+2. **Nombrar tecnologías sin decir qué problema resuelven.** "Uso Kafka" no dice nada. "Pongo una cola entre la subida y el procesamiento para que un pico de subidas no tumbe a los workers" sí.
+
+<Quiz
+  question="El entrevistador dice “diseña Instagram”. ¿Qué haces primero?"
+  options={[
+    { text: "Dibujo cliente, load balancer, servidores y base de datos para no perder tiempo", why: "Es el error más común: aún no sabes qué funciones importan ni a qué escala, así que no puedes justificar ninguna pieza." },
+    { text: "Pregunto qué funciones son prioridad y para cuántos usuarios es", correct: true, why: "Los requisitos acotan el problema y te dan los números con los que vas a justificar cada decisión." },
+    { text: "Elijo la base de datos, porque es la decisión más importante", why: "Para elegir la base de datos necesitas saber el volumen, el patrón de lectura y escritura y la consistencia que se pide: todo sale de los requisitos." },
+  ]}
+/>
+
+## Lo que evalúan
+
+| Señal | Qué buscan | Cómo se nota |
+| --- | --- | --- |
+| **Descomponer el problema** | Convertir algo ambiguo en requisitos concretos | Preguntas antes de diseñar y acotas el alcance |
+| **Conocer los bloques** | Saber qué hace cada pieza y cuándo usarla | Usas load balancer, caché o cola para un problema concreto |
+| **Razonar trade-offs** | Ver ventajas y costos de cada opción | Dices qué descartaste y por qué |
+| **Comunicar** | Que se pueda seguir tu razonamiento | Piensas en voz alta, ordenado, y revisas con el entrevistador |
+
+<Callout type="ojo" title="No es un examen de memoria">
+  Nadie espera que sepas cómo está construido Instagram por dentro. Esperan ver cómo piensas: un diseño simple bien justificado vale más que uno lleno de tecnologías que no sabes defender.
+</Callout>
+
+## Lectura de hoy
+
+Dedica de 30 a 40 minutos a estas dos lecturas de Hello Interview. Ahora que ya viste el proceso, se leen mucho más rápido:
+
+- [Introduction](https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction): qué es una entrevista de diseño de sistemas y cómo prepararla.
+- [Delivery Framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery): las cinco fases de la línea de tiempo, en detalle.
+
+## Ejercicio: Instagram
+
+<Callout type="reto" title="20 minutos, sin buscar la respuesta">
+  1. Escribe **tres cosas** que el usuario puede hacer en Instagram (requisitos funcionales).
+  2. Escribe **dos cualidades** que el sistema debe tener, como ser rápido o no perder fotos (requisitos no funcionales). Intenta ponerles un número.
+  3. ¿Qué es más importante para Instagram: que todos vean un like **al instante**, o que la app **nunca deje de responder**? ¿Por qué?
+</Callout>
+
+<Solution>
+  **Funcionales:** subir una foto con descripción, seguir a otras personas y ver un feed con las fotos de quienes sigues. También valen dar like o comentar.
+
+  **No funcionales:** el feed carga en menos de 500 ms; las fotos subidas no se pierden nunca (alta durabilidad); el sistema soporta cientos de millones de usuarios diarios, con muchas más lecturas que escrituras.
+
+  **Like al instante o siempre disponible:** disponibilidad. Si un like tarda unos segundos en aparecer para otra persona, nadie sale perjudicado; si la app deja de responder, todos los usuarios lo notan. Por eso un contador de likes acepta **consistencia eventual**. En cambio, una foto subida sí debe guardarse de forma segura antes de confirmarle al usuario que se publicó.
+</Solution>
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo abrir cualquier diseño">
+  “Antes de dibujar quiero entender bien el problema. ¿Cuáles son las funciones más importantes? ¿Para cuántos usuarios diarios es, y se lee más de lo que se escribe? Y si la red falla, ¿qué es peor para este producto: mostrar un dato un poco viejo o mostrar un error?”
+</Callout>
+
+**En resumen:** diseñar sistemas es elegir piezas y justificar trade-offs para una escala concreta. En la entrevista se evalúa cómo piensas, así que empieza siempre por los requisitos y sigue las cinco fases. En la próxima lección vas a convertir esos requisitos en números.
