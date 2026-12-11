@@ -7,6 +7,9 @@ import ScalingStory from "@/components/stories/ScalingStory";
 import ScaleStory from "@/components/stories/ScaleStory";
 import LatencyLadder from "@/components/interactive/LatencyLadder";
 import EstimationCalculator from "@/components/interactive/EstimationCalculator";
+import InterviewTimeline from "@/components/interactive/InterviewTimeline";
+import NotesAppStory from "@/components/stories/NotesAppStory";
+import Solution from "@/components/lesson/Solution";
 
 function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -34,6 +37,9 @@ const components: MDXComponents = {
   ScaleStory,
   LatencyLadder,
   EstimationCalculator,
+  InterviewTimeline,
+  NotesAppStory,
+  Solution,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}
