@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
+// Una sola familia con eje de anchura: Archivo expandida para los títulos (como el
+// rótulo de un plano) y de ancho normal para leer. La mono queda para datos y código.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="es" className={`${archivo.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-muted sm:px-8">
-            <span>Escalaibol · aprender sistemas viéndolos funcionar</span>
+            <span>
+              <span className="font-medium text-ink">Escalaibol.</span> Aprender sistemas viéndolos funcionar.
+            </span>
             <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
               Código en GitHub <span aria-hidden>↗</span>
               <span className="sr-only"> (se abre en otra pestaña)</span>

@@ -57,7 +57,7 @@ const components: MDXComponents = {
   h3: (props) => <h3 className="mt-10 mb-3 font-display text-xl font-semibold" {...props} />,
   p: (props) => <p className="my-4 text-[17px] leading-8 text-ink/85" {...props} />,
   ul: (props) => <ul className="my-4 ml-6 list-disc space-y-2 text-[17px] leading-7 text-ink/85 marker:text-accent" {...props} />,
-  ol: (props) => <ol className="my-4 ml-6 list-decimal space-y-2 text-[17px] leading-7 text-ink/85 marker:font-mono marker:text-accent" {...props} />,
+  ol: (props) => <ol className="my-4 ml-6 list-decimal space-y-2 text-[17px] leading-7 text-ink/85 marker:font-semibold marker:text-accent" {...props} />,
   strong: (props) => <strong className="font-semibold text-ink" {...props} />,
   a: ({ href = "", children, ...props }) => {
     // Los enlaces a otros sitios se abren en otra pestaña para no perder la lección.
@@ -83,11 +83,11 @@ const components: MDXComponents = {
   },
   code: (props) => <code className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[0.85em]" {...props} />,
   table: (props) => (
-    <div className="not-prose my-8 overflow-x-auto rounded-2xl border border-line bg-panel">
+    <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line bg-panel">
       <table className="w-full text-left text-sm" {...props} />
     </div>
   ),
-  th: (props) => <th className="border-b border-line px-4 py-3 font-display font-semibold whitespace-nowrap" {...props} />,
+  th: (props) => <th className="border-b border-line px-4 py-3 font-semibold whitespace-nowrap" {...props} />,
   td: (props) => <td className="border-t border-line px-4 py-3 align-top text-ink/80" {...props} />,
 };
 

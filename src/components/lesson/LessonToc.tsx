@@ -82,8 +82,8 @@ export default function LessonToc() {
                 isActive ? "bg-accent/10 font-medium text-ink" : "text-muted hover:bg-line/50 hover:text-ink"
               }`}
             >
-              <span className={`font-mono text-xs tabular-nums ${isActive ? "text-accent" : "text-muted/70"}`}>
-                {String(i + 1).padStart(2, "0")}
+              <span className={`w-4 shrink-0 text-xs font-semibold tabular-nums ${isActive ? "text-accent" : "text-muted/70"}`}>
+                {i + 1}
               </span>
               {h.text}
             </a>
@@ -104,13 +104,13 @@ export default function LessonToc() {
         <>
           {/* Pantallas anchas: índice fijo */}
           <nav aria-label="En esta lección" className="sticky top-24 hidden max-h-[calc(100vh-8rem)] overflow-y-auto py-14 xl:block">
-            <p className="mb-3 px-3 font-mono text-xs text-muted">En esta lección</p>
+            <p className="mb-3 px-3 text-sm font-semibold">En esta lección</p>
             {list()}
             <div className="mt-5 px-3">
               <div className="h-1 overflow-hidden rounded-full bg-line">
                 <div className="h-full rounded-full bg-accent transition-[width] duration-150" style={{ width: `${percent}%` }} />
               </div>
-              <p className="mt-2 font-mono text-xs text-muted tabular-nums">{percent}% leído</p>
+              <p className="mt-2 text-xs text-muted tabular-nums">{percent}% leído</p>
             </div>
           </nav>
 
@@ -120,9 +120,12 @@ export default function LessonToc() {
             {open && (
               <nav
                 aria-label="En esta lección"
-                className="fixed inset-x-3 bottom-20 z-40 max-h-[65vh] overflow-y-auto rounded-2xl border border-line bg-panel p-3 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)]"
+                className="fixed inset-x-3 bottom-20 z-40 max-h-[65vh] overflow-y-auto rounded-xl border border-line bg-panel p-3 shadow-[0_24px_60px_-20px_rgba(15,23,42,0.45)]"
               >
-                <p className="mb-2 px-3 pt-1 font-mono text-xs text-muted">En esta lección · {percent}% leído</p>
+                <p className="mb-2 flex justify-between px-3 pt-1 text-sm">
+                  <span className="font-semibold">En esta lección</span>
+                  <span className="text-xs text-muted tabular-nums">{percent}% leído</span>
+                </p>
                 {list(() => setOpen(false))}
               </nav>
             )}

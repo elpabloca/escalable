@@ -21,7 +21,7 @@ export default function Solution({ title = "Ver una respuesta de ejemplo", child
   return (
     <details
       ref={ref}
-      className="solution group not-prose my-8 overflow-hidden rounded-2xl border transition-colors"
+      className="solution group not-prose my-8 overflow-hidden rounded-xl border transition-colors"
       style={{ borderColor: tint(35, "var(--line)"), background: "var(--panel)" }}
     >
       <summary
@@ -89,7 +89,7 @@ export function SolutionPart({
     <section>
       <div className="flex items-start gap-3">
         <span
-          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-semibold"
+          className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
           style={{ background: "color-mix(in oklab, #7c3aed 14%, var(--panel))", color: "#7c3aed" }}
           aria-label={`Pregunta ${n}`}
         >

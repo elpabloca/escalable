@@ -17,7 +17,7 @@ export function ContinueButton({ lessons, first }: { lessons: LessonRef[]; first
   return (
     <Link
       href={target.href}
-      className="inline-flex min-h-12 flex-col justify-center rounded-2xl bg-ink px-6 py-2.5 text-paper transition-opacity hover:opacity-90"
+      className="inline-flex min-h-12 flex-col justify-center rounded-xl bg-ink px-6 py-2.5 text-paper transition-opacity hover:opacity-90"
     >
       <span className="font-medium">{last ? "Seguir donde ibas" : "Empezar la lección 1"}</span>
       <span className="text-sm text-paper/65">{target.title}</span>
@@ -127,6 +127,37 @@ export function TrackLine({
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Estación numerada de la línea vertical de una ruta. Publicada = anillo con el
+ * número; completada = rellena con ✓; próximamente = pequeña y punteada.
+ */
+export function StationMarker({ id, number, accent }: { id?: string; number: number; accent: string }) {
+  const p = useProgress();
+  const isDone = Boolean(id && p.completed[id]);
+  if (!id) {
+    return (
+      <span className="flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-dashed border-muted/40 bg-paper text-xs text-muted tabular-nums">
+        {number}
+      </span>
+    );
+  }
+  return (
+    <span
+      className="flex h-10 w-10 items-center justify-center rounded-full border-2 font-display text-[15px] font-bold tabular-nums"
+      style={{ borderColor: accent, background: isDone ? accent : "var(--panel)", color: isDone ? "white" : accent }}
+    >
+      {isDone ? (
+        <svg viewBox="0 0 16 16" className="h-4 w-4" aria-hidden>
+          <path d="M3 8.4 6.4 11.6 13 4.6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        number
+      )}
+      {isDone && <span className="sr-only">{number}, completada</span>}
+    </span>
   );
 }
 
