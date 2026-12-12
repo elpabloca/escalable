@@ -1,4 +1,4 @@
-# Escalable
+# Eskeilebol
 
 Sitio para aprender diseño de sistemas, AWS y algoritmos de forma visual e interactiva.
 

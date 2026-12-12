@@ -1,4 +1,4 @@
-# Escalable: contexto para Claude
+# Eskeilebol: contexto para Claude
 
 @AGENTS.md
 @docs/temario.md
