@@ -8,7 +8,7 @@ const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: 
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Eskeilebol · Diseño de sistemas interactivo", template: "%s · Eskeilebol" },
+  title: { default: "Escalaibol · Diseño de sistemas interactivo", template: "%s · Escalaibol" },
   description:
     "Diseño de sistemas, AWS y algoritmos explicados con diagramas isométricos paso a paso y simulaciones que puedes romper.",
 };
@@ -21,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
             <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
               <Logo />
-              Eskeilebol
+              Escalaibol
             </Link>
             <div className="flex text-sm sm:gap-1">
               {[
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-muted sm:px-8">
-            <span>Eskeilebol · aprender sistemas viéndolos funcionar</span>
+            <span>Escalaibol · aprender sistemas viéndolos funcionar</span>
             <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
               Código en GitHub <span aria-hidden>↗</span>
               <span className="sr-only"> (se abre en otra pestaña)</span>
