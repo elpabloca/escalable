@@ -55,15 +55,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-/** Logo: tres bloques isométricos que crecen. */
+/**
+ * Logo: una E de metro. La línea en tinta y tres ramales que terminan en
+ * estación, uno por ruta (diseño, AWS, algoritmos), como la línea de cada ruta.
+ * El favicon (app/icon.svg) es la misma marca sobre una baldosa de tinta.
+ */
+const LOGO_BRANCHES = [
+  { y: 7, end: 21.5, color: "var(--track-diseno)" },
+  { y: 16, end: 17.5, color: "var(--track-aws)" },
+  { y: 25, end: 21.5, color: "var(--track-algoritmos)" },
+];
+
 function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
-      <path d="M4 22 L9 19.5 L14 22 L9 24.5 Z" fill="var(--accent)" opacity="0.45" />
-      <path d="M10 17 L15 14.5 L20 17 L15 19.5 Z" fill="var(--accent)" opacity="0.7" />
-      <path d="M16 12 L21 9.5 L26 12 L21 14.5 Z" fill="var(--accent)" />
-      <path d="M16 12 L16 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.85" />
-      <path d="M26 12 L26 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.6" />
+      <path d="M7.5 7V25" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" />
+      {LOGO_BRANCHES.map((b) => (
+        <path key={b.y} d={`M7.5 ${b.y}H${b.end}`} stroke={b.color} strokeWidth="3.4" strokeLinecap="round" />
+      ))}
+      {LOGO_BRANCHES.map((b) => (
+        <circle key={b.y} cx={b.end} cy={b.y} r="3.3" fill="var(--paper)" stroke={b.color} strokeWidth="2.6" />
+      ))}
     </svg>
   );
 }
