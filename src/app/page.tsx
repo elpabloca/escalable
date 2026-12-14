@@ -29,7 +29,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="rutas" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-10 pb-24 sm:px-8">
+      <section id="rutas" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-10 pb-16 sm:px-8">
         <h2 className="font-display text-3xl font-bold tracking-tight">Tres rutas, lección por lección</h2>
         <p className="mt-2 max-w-xl text-muted">Cada punto de la línea es una lección, en orden. Las que tienen anillo ya están publicadas; las huecas vienen en camino.</p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -48,6 +48,21 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* La puerta hacia los servicios: discreta, después del contenido. */}
+      <section className="mx-auto max-w-6xl px-5 pb-24 sm:px-8">
+        <Link
+          href="/trabaja-conmigo"
+          className="group flex flex-col gap-4 rounded-xl border border-line bg-panel p-7 transition-colors hover:border-ink/25 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div>
+            <p className="font-mono text-xs tracking-wider text-muted uppercase">Para negocios</p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight">¿Tu sistema se cae cuando más vendes?</h2>
+            <p className="mt-2 max-w-xl text-pretty text-muted">Diseño y construyo sistemas que aguantan los picos sin disparar la factura de la nube. Empieza con una auditoría gratis de 20 minutos.</p>
+          </div>
+          <span className="shrink-0 font-medium transition-transform group-hover:translate-x-1">Trabaja conmigo →</span>
+        </Link>
       </section>
     </div>
   );
