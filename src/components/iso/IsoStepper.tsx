@@ -20,19 +20,19 @@ export default function IsoStepper({ steps, kicker }: { steps: IsoStep[]; kicker
 
   return (
     <figure
-      className="not-prose my-10 overflow-hidden rounded-3xl border border-line bg-panel shadow-[0_1px_0_var(--line),0_24px_60px_-30px_rgba(15,23,42,0.35)] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+      className="not-prose my-10 overflow-hidden rounded-3xl border border-line bg-panel outline-none focus-visible:ring-2 focus-visible:ring-accent"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(1);
         if (e.key === "ArrowLeft") go(-1);
       }}
       aria-roledescription="diagrama por pasos"
+      aria-label={kicker}
     >
       <div className="relative">
         <IsoScene nodes={step.nodes} edges={step.edges} frame={frame} ariaLabel={step.title} />
-        <div className="absolute top-4 left-4 rounded-full bg-paper/80 px-3 py-1 font-mono text-xs text-muted backdrop-blur">
-          {kicker ? `${kicker} · ` : ""}
-          {i + 1}/{steps.length}
+        <div className="absolute top-4 left-4 rounded-full bg-paper/80 px-3 py-1 text-xs font-medium text-muted tabular-nums backdrop-blur">
+          Paso {i + 1} de {steps.length}
         </div>
       </div>
 

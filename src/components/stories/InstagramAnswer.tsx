@@ -131,7 +131,7 @@ export function IgFunctional() {
 
 function Card({ title, caption, children }: { title: string; caption: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col rounded-xl border border-line bg-paper/60 p-4">
+    <div className="flex flex-col rounded-lg border border-line bg-paper/60 p-4">
       <p className="font-display text-lg leading-tight font-bold text-ink">{title}</p>
       <div className="my-3 flex flex-1 items-center">{children}</div>
       <p className="text-xs leading-snug text-muted">{caption}</p>
@@ -444,7 +444,7 @@ function Demo({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-xl border border-line bg-paper/60 p-4">
+    <div className="flex flex-col rounded-lg border border-line bg-paper/60 p-4">
       <p className="flex items-start gap-2 font-display leading-snug font-semibold text-ink">
         <span aria-hidden className="mt-[0.4em] h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: tone }} />
         {title}

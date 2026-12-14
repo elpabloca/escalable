@@ -26,7 +26,7 @@ export default function Quiz({ question, options }: { question: string; options:
   };
 
   return (
-    <fieldset className="not-prose my-10 rounded-2xl border border-line bg-panel p-5 sm:p-6">
+    <fieldset className="not-prose my-10 rounded-xl border border-line bg-panel p-5 sm:p-6">
       <legend className="sr-only">Pregunta</legend>
       <p className="font-display text-lg leading-snug font-semibold text-balance">{question}</p>
       <div className="mt-4 space-y-2">
@@ -54,7 +54,7 @@ export default function Quiz({ question, options }: { question: string; options:
               onClick={() => setPicked(i)}
               className={`group flex min-h-12 w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left text-[15px] transition-colors disabled:cursor-default ${box}`}
             >
-              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-mono text-xs font-medium transition-colors ${badge}`}>
+              <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition-colors ${badge}`}>
                 {state === "right" ? <Mark ok /> : state === "wrong" ? <Mark /> : LETTERS[i]}
               </span>
               <span className="min-w-0 pt-0.5">

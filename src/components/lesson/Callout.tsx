@@ -20,7 +20,7 @@ export default function Callout({ type = "idea", title, children }: { type?: Kin
   if (type === "reto") {
     return (
       <aside
-        className="not-prose my-10 rounded-2xl border bg-panel px-6 py-5 sm:px-7 [&_ol]:ml-0 [&_ol]:list-none [&_ol]:space-y-3 [&_ol]:[counter-reset:paso] [&_ol>li]:relative [&_ol>li]:pl-10 [&_ol>li]:[counter-increment:paso] [&_ol>li]:before:absolute [&_ol>li]:before:top-0.5 [&_ol>li]:before:left-0 [&_ol>li]:before:flex [&_ol>li]:before:h-6 [&_ol>li]:before:w-6 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:font-mono [&_ol>li]:before:text-xs [&_ol>li]:before:font-medium [&_ol>li]:before:content-[counter(paso)] [&_ol>li]:before:[background:var(--reto-tint)] [&_ol>li]:before:[color:var(--reto)]"
+        className="not-prose my-10 rounded-xl border bg-panel px-6 py-5 sm:px-7 [&_ol]:ml-0 [&_ol]:list-none [&_ol]:space-y-3 [&_ol]:[counter-reset:paso] [&_ol>li]:relative [&_ol>li]:pl-10 [&_ol>li]:[counter-increment:paso] [&_ol>li]:before:absolute [&_ol>li]:before:top-0.5 [&_ol>li]:before:left-0 [&_ol>li]:before:flex [&_ol>li]:before:h-6 [&_ol>li]:before:w-6 [&_ol>li]:before:items-center [&_ol>li]:before:justify-center [&_ol>li]:before:rounded-full [&_ol>li]:before:text-xs [&_ol>li]:before:font-semibold [&_ol>li]:before:content-[counter(paso)] [&_ol>li]:before:[background:var(--reto-tint)] [&_ol>li]:before:[color:var(--reto)]"
         style={{ borderColor: tint(s.color, 30, "var(--line)"), ["--reto" as string]: s.color, ["--reto-tint" as string]: tint(s.color, 14) }}
       >
         <Header kind={type} title={title} />
@@ -31,15 +31,15 @@ export default function Callout({ type = "idea", title, children }: { type?: Kin
 
   if (type === "entrevista") {
     return (
-      <aside className="not-prose my-10 rounded-2xl px-6 py-5 sm:px-7" style={{ background: tint(s.color, 8) }}>
+      <aside className="not-prose my-10 rounded-xl px-6 py-5 sm:px-7" style={{ background: tint(s.color, 8) }}>
         <Header kind={type} title={title} />
-        <div className="mt-3 font-display [&_p]:my-2 [&_p]:text-[18px] [&_p]:leading-8 [&_p]:text-ink">{children}</div>
+        <div className="mt-3 [&_p]:my-2 [&_p]:text-[18px] [&_p]:font-medium [&_p]:leading-8 [&_p]:text-ink">{children}</div>
       </aside>
     );
   }
 
   return (
-    <aside className="not-prose my-8 rounded-2xl px-6 py-5 sm:px-7" style={{ background: tint(s.color, type === "idea" ? 7 : 10) }}>
+    <aside className="not-prose my-8 rounded-xl px-6 py-5 sm:px-7" style={{ background: tint(s.color, type === "idea" ? 7 : 10) }}>
       <Header kind={type} title={title} />
       <div className="mt-2 [&_p]:my-2">{children}</div>
     </aside>

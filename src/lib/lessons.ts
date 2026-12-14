@@ -48,9 +48,9 @@ export const tracks: Track[] = [
         slug: "que-es-diseno-de-sistemas",
         title: "Qué es el diseño de sistemas",
         summary:
-          "Qué significa diseñar un sistema, cómo cambia el diseño con la escala, cómo es una entrevista fase por fase y qué es la consistencia eventual.",
-        minutes: 30,
-        topics: ["Trade-offs", "Escala", "Formato de la entrevista", "Qué evalúan", "Consistencia eventual"],
+          "Qué significa diseñar un sistema, cómo cambia el diseño con la escala, cómo es una entrevista fase por fase y la diferencia entre consistencia eventual y fuerte.",
+        minutes: 35,
+        topics: ["Trade-offs", "Escala", "Formato de la entrevista", "Qué evalúan", "Consistencia eventual y fuerte"],
         note: "Ejercicio: requisitos de Instagram.",
       },
       {

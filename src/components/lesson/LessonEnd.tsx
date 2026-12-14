@@ -10,7 +10,7 @@ export default function LessonEnd({ id }: { id: string }) {
 
   return (
     <section
-      className={`mt-16 rounded-3xl border p-6 transition-colors sm:p-8 ${
+      className={`mt-16 rounded-xl border p-6 transition-colors sm:p-8 ${
         done ? "border-emerald-500/40 bg-emerald-500/[0.07]" : "border-line bg-panel"
       }`}
     >

@@ -52,8 +52,8 @@ export default async function LessonPage({ params }: PageProps<"/[track]/[slug]"
 
         <nav aria-label="Otras lecciones" className="mt-6 grid gap-3 sm:grid-cols-2">
           {prev ? (
-            <Link href={`/${track.slug}/${prev.lesson.slug}`} className="group rounded-2xl border border-line bg-panel p-5 transition hover:border-ink/25">
-              <span className="font-mono text-xs text-muted">← lección {prev.number}</span>
+            <Link href={`/${track.slug}/${prev.lesson.slug}`} className="group rounded-xl border border-line bg-panel p-5 transition hover:border-ink/25">
+              <span className="text-sm text-muted">← Lección {prev.number}</span>
               <span className="mt-1 block font-display font-semibold group-hover:text-accent">{prev.lesson.title}</span>
             </Link>
           ) : (
@@ -62,14 +62,14 @@ export default async function LessonPage({ params }: PageProps<"/[track]/[slug]"
           {next ? (
             <Link
               href={`/${track.slug}/${next.lesson.slug}`}
-              className="group rounded-2xl border border-line bg-panel p-5 text-right transition hover:border-ink/25"
+              className="group rounded-xl border border-line bg-panel p-5 text-right transition hover:border-ink/25"
             >
-              <span className="font-mono text-xs text-muted">lección {next.number} →</span>
+              <span className="text-sm text-muted">Lección {next.number} →</span>
               <span className="mt-1 block font-display font-semibold group-hover:text-accent">{next.lesson.title}</span>
             </Link>
           ) : upcoming ? (
-            <Link href={`/${track.slug}#leccion-${upcoming.number}`} className="rounded-2xl border border-dashed border-line p-5 text-right transition hover:border-ink/25">
-              <span className="font-mono text-xs text-muted">lección {upcoming.number} · próximamente</span>
+            <Link href={`/${track.slug}#leccion-${upcoming.number}`} className="rounded-xl border border-dashed border-line p-5 text-right transition hover:border-ink/25">
+              <span className="text-sm text-muted">Lección {upcoming.number}, próximamente</span>
               <span className="mt-1 block font-display font-semibold text-muted">{upcoming.lesson.title}</span>
             </Link>
           ) : null}

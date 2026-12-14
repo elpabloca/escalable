@@ -121,14 +121,14 @@ export default function EstimationCalculator() {
             <Result label={`Datos en ${years} años`} value={bytes(total)} formula={`${bytes(perDay)}/día × 365 × ${years}`} />
           </div>
 
-          <div className="mt-5 rounded-2xl border border-line bg-panel">
+          <div className="mt-5 rounded-lg border border-line bg-panel">
             <div className="flex items-baseline justify-between gap-3 px-4 pt-3">
               <p className="text-sm text-muted">Servidores para aguantar el pico</p>
               <p className="font-display text-2xl font-bold tabular-nums">{compact(servers)}</p>
             </div>
             <IsoScene nodes={nodes} frame={frame} ariaLabel={`${servers} servidores necesarios`} />
             {servers > MAX_SHOWN && (
-              <p className="px-4 pb-3 text-center font-mono text-xs text-muted">mostrando {MAX_SHOWN}, faltan {compact(servers - MAX_SHOWN)} más</p>
+              <p className="px-4 pb-3 text-center text-xs text-muted">mostrando {MAX_SHOWN}, faltan {compact(servers - MAX_SHOWN)} más</p>
             )}
           </div>
         </div>
@@ -151,7 +151,7 @@ function Field({ label, value, children }: { label: string; value: string; child
 
 function Result({ label, value, formula, accent }: { label: string; value: string; formula: string; accent?: boolean }) {
   return (
-    <div className="rounded-2xl border border-line bg-panel p-3.5">
+    <div className="rounded-lg border border-line bg-panel p-3.5">
       <p className="text-xs text-muted">{label}</p>
       <p className={`mt-0.5 font-display text-2xl font-bold tabular-nums ${accent ? "text-accent" : ""}`}>{value}</p>
       <p className="mt-1 font-mono text-[11px] leading-snug text-muted">{formula}</p>

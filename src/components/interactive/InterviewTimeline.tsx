@@ -96,7 +96,7 @@ export default function InterviewTimeline() {
               tabIndex={k === i ? 0 : -1}
               aria-label={`Fase ${k + 1}: ${ph.name}, ${ph.minutes} minutos`}
               onClick={() => setI(k)}
-              className={`flex h-12 min-w-9 items-center justify-center rounded-xl font-mono text-sm font-semibold transition-colors ${
+              className={`flex h-12 min-w-9 items-center justify-center rounded-lg text-sm font-semibold tabular-nums transition-colors ${
                 state === "now" ? "bg-accent text-white" : state === "done" ? "bg-accent/20 text-accent hover:bg-accent/30" : "bg-line/70 text-muted hover:bg-line"
               }`}
               style={{ flexGrow: ph.minutes, flexBasis: 0 }}
@@ -142,7 +142,7 @@ export default function InterviewTimeline() {
             <div className="space-y-3 max-lg:order-last">
               <Block title="Qué haces">{p.doing}</Block>
               <Block title="La pregunta que te guía">{p.ask}</Block>
-              <div className="rounded-2xl px-4 py-3.5" style={{ background: "color-mix(in oklab, #dc2626 8%, var(--panel))" }}>
+              <div className="rounded-lg px-4 py-3.5" style={{ background: "color-mix(in oklab, #dc2626 8%, var(--panel))" }}>
                 <p className="text-xs font-semibold text-red-600 dark:text-red-400">Error común</p>
                 <p className="mt-1 text-[15px] leading-relaxed text-ink/85">{p.mistake}</p>
               </div>
@@ -183,7 +183,7 @@ function Check() {
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line px-4 py-3.5">
+    <div className="rounded-lg border border-line px-4 py-3.5">
       <p className="text-xs font-semibold text-muted">{title}</p>
       <p className="mt-1 text-[15px] leading-relaxed text-ink/85">{children}</p>
     </div>
@@ -195,7 +195,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 function Whiteboard({ phase }: { phase: number }) {
   return (
     <figure
-      className="flex flex-col rounded-2xl border border-line p-4"
+      className="flex flex-col rounded-lg border border-line p-4"
       style={{
         backgroundColor: "var(--paper)",
         backgroundImage: "radial-gradient(var(--dot) 1px, transparent 1px)",

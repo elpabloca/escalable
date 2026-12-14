@@ -270,7 +270,7 @@ export default function LoadBalancerSim() {
   const fs = L.fs;
 
   return (
-    <div className="not-prose my-10 overflow-hidden rounded-3xl border border-line bg-panel shadow-[0_24px_60px_-34px_rgba(15,23,42,0.45)]">
+    <div className="not-prose my-10 overflow-hidden rounded-3xl border border-line bg-panel">
       {/* Diagrama */}
       <div className="relative bg-[var(--iso-floor)]">
         <svg
@@ -386,7 +386,7 @@ export default function LoadBalancerSim() {
       {/* Controles */}
       <div className="space-y-6 border-t border-line p-5 sm:p-6">
         <div>
-          <p className="mb-2 font-mono text-xs text-muted">Algoritmo</p>
+          <p className="mb-2 text-xs font-medium text-muted">Algoritmo</p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Algoritmo de reparto">
             {ALGORITHMS.map((a) => (
               <button
@@ -429,7 +429,7 @@ export default function LoadBalancerSim() {
           <Legend color={COLORS.heavy}>pesada</Legend>
           <Legend color={COLORS.reply}>respuesta</Legend>
           <Legend color={COLORS.error}>error</Legend>
-          <span>· {narrow ? "toca" : "haz clic en"} un servidor para tumbarlo</span>
+          <span className="text-ink/70">{narrow ? "Toca" : "Haz clic en"} un servidor para tumbarlo.</span>
         </p>
       </div>
     </div>
@@ -499,7 +499,7 @@ function ServerNode({ index, server: s, center, L, onToggle }: { index: number; 
         ))
       ) : (
         <text x={x0 + 14} y={y0 + h - 12} fontSize={10.5} fill={s.up ? "var(--muted)" : COLORS.error}>
-          {lines.join(" · ")}
+          {lines.join(", ")}
         </text>
       )}
     </motion.g>
@@ -542,7 +542,7 @@ function Legend({ color, children }: { color: string; children: React.ReactNode 
 function Stat({ label, value, tone }: { label: string; value: number | string; tone: string }) {
   return (
     <div className="bg-panel px-4 py-3">
-      <p className="font-mono text-xs text-muted">{label}</p>
+      <p className="text-xs text-muted">{label}</p>
       <p className={`font-display text-2xl font-semibold tabular-nums ${tone}`}>{value}</p>
     </div>
   );

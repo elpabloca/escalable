@@ -187,7 +187,7 @@ function Label({ x, y, text, tone = "default" }: { x: number; y: number; text: s
   return (
     <g>
       <rect x={x - w / 2} y={y - 11} width={w} height={20} rx={10} fill={bg} stroke="var(--iso-grid)" strokeWidth={tone === "default" || tone === "muted" ? 1 : 0} />
-      <text x={x} y={y + 3} textAnchor="middle" fontSize={11} fontWeight={600} fill={fg} style={{ fontFamily: "var(--font-mono)" }}>
+      <text x={x} y={y + 3} textAnchor="middle" fontSize={11} fontWeight={600} fill={fg}>
         {text}
       </text>
     </g>

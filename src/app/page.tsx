@@ -37,7 +37,7 @@ export default function Home() {
             <Link
               key={t.slug}
               href={`/${t.slug}`}
-              className="group flex flex-col rounded-3xl border border-line bg-panel p-7 transition-[border-color,box-shadow] hover:border-ink/20 hover:shadow-[0_24px_50px_-34px_rgba(15,23,42,0.5)]"
+              className="group flex flex-col rounded-xl border border-line bg-panel p-7 transition-colors hover:border-ink/25"
             >
               <h3 className="flex items-start gap-2.5 font-display text-2xl font-semibold tracking-tight">
                 <span aria-hidden className="mt-2.5 h-3 w-3 shrink-0 rounded-[3px]" style={{ background: t.accent }} />

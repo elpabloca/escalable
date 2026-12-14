@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", subsets: ["latin"] });
+// Una sola familia con eje de anchura: Archivo expandida para los títulos (como el
+// rótulo de un plano) y de ancho normal para leer. La mono queda para datos y código.
+const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], axes: ["wdth"] });
 const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Escalable · Diseño de sistemas interactivo", template: "%s · Escalable" },
+  title: { default: "Escalaibol · Diseño de sistemas interactivo", template: "%s · Escalaibol" },
   description:
     "Diseño de sistemas, AWS y algoritmos explicados con diagramas isométricos paso a paso y simulaciones que puedes romper.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrains.variable} h-full antialiased`}>
+    <html lang="es" className={`${archivo.variable} ${jetbrains.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur">
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
             <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
               <Logo />
-              Escalable
+              Escalaibol
             </Link>
             <div className="flex text-sm sm:gap-1">
               {[
@@ -40,7 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1">{children}</main>
         <footer className="border-t border-line">
           <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-2 px-5 py-6 text-sm text-muted sm:px-8">
-            <span>Escalable · aprender sistemas viéndolos funcionar</span>
+            <span>
+              <span className="font-medium text-ink">Escalaibol.</span> Aprender sistemas viéndolos funcionar.
+            </span>
             <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
               Código en GitHub <span aria-hidden>↗</span>
               <span className="sr-only"> (se abre en otra pestaña)</span>
@@ -52,15 +55,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   );
 }
 
-/** Logo: tres bloques isométricos que crecen. */
+/**
+ * Logo: una E de metro. La línea en tinta y tres ramales que terminan en
+ * estación, uno por ruta (diseño, AWS, algoritmos), como la línea de cada ruta.
+ * El favicon (app/icon.svg) es la misma marca sobre una baldosa de tinta.
+ */
+const LOGO_BRANCHES = [
+  { y: 7, end: 21.5, color: "var(--track-diseno)" },
+  { y: 16, end: 17.5, color: "var(--track-aws)" },
+  { y: 25, end: 21.5, color: "var(--track-algoritmos)" },
+];
+
 function Logo() {
   return (
     <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden>
-      <path d="M4 22 L9 19.5 L14 22 L9 24.5 Z" fill="var(--accent)" opacity="0.45" />
-      <path d="M10 17 L15 14.5 L20 17 L15 19.5 Z" fill="var(--accent)" opacity="0.7" />
-      <path d="M16 12 L21 9.5 L26 12 L21 14.5 Z" fill="var(--accent)" />
-      <path d="M16 12 L16 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.85" />
-      <path d="M26 12 L26 20 L21 22.5 L21 14.5 Z" fill="var(--accent)" opacity="0.6" />
+      <path d="M7.5 7V25" stroke="var(--ink)" strokeWidth="3.4" strokeLinecap="round" />
+      {LOGO_BRANCHES.map((b) => (
+        <path key={b.y} d={`M7.5 ${b.y}H${b.end}`} stroke={b.color} strokeWidth="3.4" strokeLinecap="round" />
+      ))}
+      {LOGO_BRANCHES.map((b) => (
+        <circle key={b.y} cx={b.end} cy={b.y} r="3.3" fill="var(--paper)" stroke={b.color} strokeWidth="2.6" />
+      ))}
     </svg>
   );
 }
