@@ -84,7 +84,7 @@ export default function Video() {
           background: "#f5f5f1",
           backgroundImage: "radial-gradient(#d9d9d1 1.1px, transparent 1.2px)",
           backgroundSize: "18px 18px",
-          fontFamily: "var(--font-inter), system-ui, sans-serif",
+          fontFamily: "var(--font-archivo), system-ui, sans-serif",
         }}
       >
         <TopBar t={t} />
@@ -111,15 +111,9 @@ function TopBar({ t }: { t: number }) {
   return (
     <div className="absolute inset-x-0 top-0 z-10 px-7 pt-7">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2 text-[19px] font-bold tracking-tight" style={{ fontFamily: "var(--font-space-grotesk)" }}>
-          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden>
-            <path d="M4 22 L9 19.5 L14 22 L9 24.5 Z" fill="#2f5bff" opacity="0.45" />
-            <path d="M10 17 L15 14.5 L20 17 L15 19.5 Z" fill="#2f5bff" opacity="0.7" />
-            <path d="M16 12 L21 9.5 L26 12 L21 14.5 Z" fill="#2f5bff" />
-            <path d="M16 12 L16 20 L21 22.5 L21 14.5 Z" fill="#2f5bff" opacity="0.85" />
-            <path d="M26 12 L26 20 L21 22.5 L21 14.5 Z" fill="#2f5bff" opacity="0.6" />
-          </svg>
-          Escalable
+        <div className="flex items-center gap-2 text-[19px] font-bold tracking-tight" style={display}>
+          <Logo size={28} />
+          Escalaibol
         </div>
         <div className="rounded-full border border-[#e2e2dc] bg-white px-3 py-1 text-[12px] font-semibold text-[#5b6170]" style={{ fontFamily: "var(--font-jetbrains-mono)" }}>
           lección 1 · diseño de sistemas
@@ -139,7 +133,35 @@ function TopBar({ t }: { t: number }) {
   );
 }
 
-const display = { fontFamily: "var(--font-space-grotesk), var(--font-inter), sans-serif" } as const;
+const display = { fontFamily: "var(--font-archivo), sans-serif", fontStretch: "118%" } as const;
+
+/** La E de metro del sitio (src/app/layout.tsx): tronco en tinta y un ramal por ruta. */
+const BRANCHES = [
+  { y: 7, end: 21.5, color: "#2f5bff" },
+  { y: 16, end: 17.5, color: "#ff8a00" },
+  { y: 25, end: 21.5, color: "#12b886" },
+];
+function Logo({ size, ink = "#111318", paper = "#f5f5f1", style }: { size: number; ink?: string; paper?: string; style?: React.CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden style={style}>
+      <path d="M7.5 7V25" stroke={ink} strokeWidth="3.4" strokeLinecap="round" />
+      {BRANCHES.map((b) => (
+        <path key={b.y} d={`M7.5 ${b.y}H${b.end}`} stroke={b.color} strokeWidth="3.4" strokeLinecap="round" />
+      ))}
+      {BRANCHES.map((b) => (
+        <circle key={b.y} cx={b.end} cy={b.y} r="3.3" fill={paper} stroke={b.color} strokeWidth="2.6" />
+      ))}
+    </svg>
+  );
+}
+/** El favicon (src/app/icon.svg): la misma E sobre una baldosa de tinta. */
+function AppIcon({ size, style }: { size: number; style?: React.CSSProperties }) {
+  return (
+    <div className="flex items-center justify-center bg-[#111318]" style={{ width: size, height: size, borderRadius: size * 0.22, boxShadow: "0 12px 30px rgba(17,19,24,0.18)", ...style }}>
+      <Logo size={size * 0.86} ink="#eef0f4" paper="#111318" />
+    </div>
+  );
+}
 const mono = { fontFamily: "var(--font-jetbrains-mono), monospace" } as const;
 
 function Kicker({ children, color = "#2f5bff", style }: { children: React.ReactNode; color?: string; style?: React.CSSProperties }) {
@@ -154,7 +176,8 @@ function Kicker({ children, color = "#2f5bff", style }: { children: React.ReactN
 function Hook({ t }: { t: number }) {
   const words = ["Te", "piden", "diseñar", "Instagram"];
   return (
-    <div className="flex h-full flex-col px-8 pt-[150px]">
+    <div className="flex h-full flex-col px-8 pt-[60px]">
+      <AppIcon size={72} style={{ ...pop(t, 0, 0.5), marginBottom: 28 }} />
       <Kicker style={enter(t, 0.1)}>Entrevista de diseño de sistemas</Kicker>
       <h1 className="mt-5 text-[52px] leading-[1.04] font-bold tracking-tight" style={display}>
         {words.map((w, i) => (
@@ -359,7 +382,7 @@ function Fases({ t }: { t: number }) {
   return (
     <div className="flex h-full flex-col px-7 pt-[40px]">
       <Kicker style={enter(t, 0)}>La entrevista: ~45 min</Kicker>
-      <h2 className="mt-3 text-[40px] leading-[1.08] font-bold tracking-tight" style={{ ...display, ...enter(t, 0.15) }}>
+      <h2 className="mt-3 text-[35px] leading-[1.08] font-bold tracking-tight" style={{ ...display, ...enter(t, 0.15) }}>
         Tú llevas la conversación.
         <br />
         <span className="text-[#5b6170]">En 5 fases.</span>
@@ -425,7 +448,7 @@ function Consistencia({ t }: { t: number }) {
   return (
     <div className="flex h-full flex-col px-7 pt-[40px]">
       <Kicker style={enter(t, 0)}>Consistencia eventual</Kicker>
-      <h2 className="mt-3 text-[36px] leading-[1.1] font-bold tracking-tight" style={{ ...display, ...enter(t, 0.15) }}>
+      <h2 className="mt-3 text-[31px] leading-[1.1] font-bold tracking-tight" style={{ ...display, ...enter(t, 0.15) }}>
         Das un like en Bogotá.
         <br />
         <span className="text-[#5b6170]">¿Cuándo lo ve Alemania?</span>
@@ -539,9 +562,15 @@ function Cierre({ t }: { t: number }) {
           </p>
         </div>
       </div>
-      <p className="mt-5 text-center text-[17px] font-semibold text-[#5b6170]" style={enter(t, 3.9)}>
-        Sígueme para aprender diseño de sistemas, lección a lección.
-      </p>
+      <div className="mt-8 flex items-center justify-center gap-4" style={enter(t, 3.9)}>
+        <AppIcon size={64} style={pop(t, 3.9, 0.55)} />
+        <div>
+          <p className="text-[26px] leading-none font-bold tracking-tight" style={display}>
+            Escalaibol
+          </p>
+          <p className="mt-1.5 text-[16px] font-semibold text-[#5b6170]">Sígueme: diseño de sistemas, lección a lección.</p>
+        </div>
+      </div>
     </div>
   );
 }
