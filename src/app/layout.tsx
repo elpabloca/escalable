@@ -22,7 +22,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-8">
             <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
               <Logo />
-              Escalaibol
+              {/* En pantallas muy angostas queda solo la marca para que quepa la navegación. */}
+              <span className="max-[459px]:sr-only">Escalaibol</span>
             </Link>
             <div className="flex text-sm sm:gap-1">
               {[
@@ -35,6 +36,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   {label}
                 </Link>
               ))}
+              <Link href="/trabaja-conmigo" className="ml-1 flex items-center rounded-full border border-line px-3 py-2 font-medium text-ink transition hover:border-ink/30 sm:ml-2">
+                <span className="sm:hidden">Servicios</span>
+                <span className="hidden sm:inline">Trabaja conmigo</span>
+              </Link>
             </div>
           </nav>
         </header>
@@ -44,10 +49,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span>
               <span className="font-medium text-ink">Escalaibol.</span> Aprender sistemas viéndolos funcionar.
             </span>
-            <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
+            <span className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/trabaja-conmigo" className="hover:text-ink">
+                ¿Tu negocio necesita escalar? Trabaja conmigo
+              </Link>
+              <a href="https://github.com/elpabloca/escalable" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
               Código en GitHub <span aria-hidden>↗</span>
-              <span className="sr-only"> (se abre en otra pestaña)</span>
-            </a>
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            </span>
           </div>
         </footer>
       </body>
