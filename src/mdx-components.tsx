@@ -12,6 +12,16 @@ import NotesAppStory from "@/components/stories/NotesAppStory";
 import Solution, { SolutionPart } from "@/components/lesson/Solution";
 import EventualConsistencySim from "@/components/interactive/EventualConsistencySim";
 import StrongConsistencySim from "@/components/interactive/StrongConsistencySim";
+import LoadLatencyCurve from "@/components/interactive/LoadLatencyCurve";
+import BatchSim from "@/components/interactive/BatchSim";
+import {
+  ArchitectureFigure,
+  CashierFigure,
+  HumanScaleFigure,
+  PercentileFigure,
+  RoundTripFigure,
+  UnitStairsFigure,
+} from "@/components/illustrations/LatencyFigures";
 import { IgConsistency, IgFunctional, IgNonFunctional } from "@/components/stories/InstagramAnswer";
 
 function textOf(node: ReactNode): string {
@@ -49,6 +59,14 @@ const components: MDXComponents = {
   IgConsistency,
   EventualConsistencySim,
   StrongConsistencySim,
+  LoadLatencyCurve,
+  BatchSim,
+  RoundTripFigure,
+  CashierFigure,
+  ArchitectureFigure,
+  PercentileFigure,
+  UnitStairsFigure,
+  HumanScaleFigure,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}
