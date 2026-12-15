@@ -54,6 +54,15 @@ export const tracks: Track[] = [
         note: "Ejercicio: requisitos de Instagram.",
       },
       {
+        slug: "latencia-y-throughput",
+        title: "Latencia y throughput",
+        summary:
+          "Cuánto tarda una petición y cuántas atiendes por segundo: por qué no son lo mismo, qué pasa al llegar al límite, percentiles y los números de latencia que conviene saber.",
+        minutes: 35,
+        topics: ["Latencia", "Throughput", "Saturación", "Lotes", "Percentiles p50 y p99", "Unidades de tiempo"],
+        note: "Ejercicio: ¿latencia o throughput? Pagos contra logs.",
+      },
+      {
         slug: "fundamentos",
         title: "Fundamentos: pensar en escala",
         summary:
