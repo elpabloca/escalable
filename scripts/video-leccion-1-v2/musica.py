@@ -3,9 +3,9 @@ import json, sys, wave
 import numpy as np
 
 SR = 48000
-BPM = 120
-B = 60 / BPM
 cfg = json.load(open(sys.argv[1]))
+BPM = cfg.get('bpm', 120)
+B = 60 / BPM
 DUR = cfg["duration"]
 N = int(DUR * SR)
 rng = np.random.default_rng(7)
@@ -48,6 +48,9 @@ def hat(open_=False):
 
 chords = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]  # Am F C G
 roots = [45, 41, 36, 43]
+if cfg.get('key') == 'dm':  # Dm Bb F C
+    chords = [[62, 65, 69], [58, 62, 65], [53, 57, 60], [55, 60, 64]]
+    roots = [38, 34, 41, 36]
 
 mute = cfg.get("mute", [])  # intervalos sin música (pattern interrupt)
 def muted(t): return any(a <= t < b for a, b in mute)
@@ -60,7 +63,7 @@ for k in range(beats):
     if t < cfg.get("drums_from", 0): pass
     else:
         add(drums, kick(), t, 0.95)
-        if inbar in (1, 3): add(drums, clap(), t, 0.3)
+        if (inbar == 2 if cfg.get('halftime') else inbar in (1, 3)): add(drums, clap(), t, 0.34)
         add(drums, hat(), t + B / 2, 0.07)
         add(drums, hat(), t, 0.035)
         if inbar == 3: add(drums, hat(True), t + B * 0.75, 0.05)
@@ -134,7 +137,9 @@ def buzz():
     n = int(0.35 * SR); tn = t_(n); x = np.sign(np.sin(2 * np.pi * 110 * tn)) + np.sign(np.sin(2 * np.pi * 116 * tn))
     return lp_fast(x, 1800) * env(n, 0.004, 0.2) * 0.22
 
-FX = {"whoosh": whoosh, "impact": impact, "pop": pop, "tap": tapclick, "scratch": scratch, "ding": ding, "buzz": buzz}
+def tick():
+    n = int(0.06 * SR); tn = t_(n); return np.sin(2 * np.pi * 1800 * tn) * env(n, 0.001, 0.012)
+FX = {"tick": tick, "whoosh": whoosh, "impact": impact, "pop": pop, "tap": tapclick, "scratch": scratch, "ding": ding, "buzz": buzz}
 for ev in cfg["sfx"]:
     kind, at = ev[0], ev[1]; g = ev[2] if len(ev) > 2 else 1.0
     if kind == "riser": add(sfx, riser(ev[3]), at, g)

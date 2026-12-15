@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: "Archivo"; src: url(archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: "JBM"; src: url(jbm.woff2) format("woff2"); font-weight: 600; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 540px; height: 960px; overflow: hidden; background: #111318; font-family: "Archivo", sans-serif; color: #fff; }
+  .layer { position: absolute; inset: 0; }
+  video { position: absolute; left: 0; top: 0; width: 540px; height: 960px; transform-origin: 0 0; }
+  .cap { position: absolute; left: 22px; right: 22px; text-align: center; font-weight: 900; font-stretch: 112%; letter-spacing: -0.01em; line-height: 1.02; text-transform: uppercase; }
+  .w { display: inline-block; margin: 0 0.12em; paint-order: stroke fill; -webkit-text-stroke: 9px #111318; }
+  .hl { color: #111318; -webkit-text-stroke: 0; padding: 0.02em 0.16em 0.06em; border-radius: 0.12em; }
+  .mono { font-family: "JBM", monospace; font-weight: 600; text-transform: none; letter-spacing: 0; }
+  .shadow { filter: drop-shadow(0 6px 0 rgba(0,0,0,0.35)); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="pool" style="position:absolute;left:-9999px"></div>
+<script>
+const CLIPS = ["ev-corte", "fuerte-corte", "diagrama"];
+const V = {};
+for (const c of CLIPS) {
+  const v = document.createElement("video");
+  v.src = `clips/${c}.webm`; v.muted = true; v.preload = "auto"; v.playsInline = true;
+  document.getElementById("pool").appendChild(v); V[c] = v;
+}
+const stage = document.getElementById("stage");
+
+// ---------- utilidades ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const backOut = (x) => { x = clamp(x); const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const el = (tag, css = "", html = "") => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html) e.innerHTML = html; return e; };
+
+// Palabra que entra "golpeando": grande -> tamaño final, en 140 ms.
+function word(text, t, at, opts = {}) {
+  const k = (t - at) / 0.14;
+  if (k < 0) return null;
+  const s = lerp(1.6, 1, backOut(k));
+  const span = el("span", `opacity:${clamp(k * 3)};transform:scale(${s}) rotate(${opts.rot ?? 0}deg);`, text);
+  span.className = "w" + (opts.hl ? " hl" : "");
+  if (opts.hl) span.style.background = opts.hl;
+  if (opts.color) span.style.color = opts.color;
+  return span;
+}
+// Línea de subtítulo: [[texto, tiempo, opts], ...]
+function caption(t, top, size, words, extra = "") {
+  const d = el("div", `top:${top}px;font-size:${size}px;${extra}`);
+  d.className = "cap shadow";
+  for (const [txt, at, o] of words) { const w = word(txt, t, at, o); if (w) d.appendChild(w); }
+  return d;
+}
+// Cámara sobre un clip real: foco (cx, cy) en px CSS del clip (432x768), zoom z, colocado en (tx, ty) del cuadro.
+function camLayer(clip, clipTime, cam, t, shotT, opts = {}) {
+  const v = V[clip];
+  const k = clamp(shotT / (opts.dur ?? 2));
+  const z = lerp(cam.z0, cam.z1 ?? cam.z0, easeOut(k));
+  const punch = 1 + 0.07 * (1 - easeOut(shotT / 0.18));      // "punch in" en el corte
+  const zz = z * punch;
+  const cx = lerp(cam.cx, cam.cx1 ?? cam.cx, k), cy = lerp(cam.cy, cam.cy1 ?? cam.cy, k);
+  const tx = 270 + Math.sin(t * 1.7) * 2.5, ty = (cam.ty ?? 380) + Math.cos(t * 1.3) * 2.5; // pulso de cámara en mano
+  const base = 1.25;
+  let ox = tx - cx * base * zz, oy = ty - cy * base * zz;
+  ox = Math.min(0, Math.max(540 - 540 * zz, ox)); oy = Math.min(0, Math.max(960 - 960 * zz, oy));
+  const rot = Math.sin(t * 0.9) * 0.25;
+  v.style.transform = `translate(${ox}px,${oy}px) scale(${zz}) rotate(${rot}deg)`;
+  v.style.filter = opts.filter ?? "none";
+  const layer = el("div", ""); layer.className = "layer"; layer.appendChild(v);
+  return { layer, seek: [v, clipTime] };
+}
+function vignette(strength = 0.55) {
+  const d = el("div", `background:radial-gradient(ellipse at 50% 42%, transparent 45%, rgba(10,12,16,${strength}) 100%);`); d.className = "layer"; return d;
+}
+function shade(top, h, a = 0.75) {
+  const d = el("div", `top:${top}px;height:${h}px;background:linear-gradient(180deg, transparent, rgba(17,19,24,${a}) 30%, rgba(17,19,24,${a}) 70%, transparent);`);
+  d.className = "layer"; d.style.bottom = "auto"; return d;
+}
+function logo(size, ink = "#eef0f4", paper = "#111318") {
+  const B = [[7, 21.5, "#2f5bff"], [16, 17.5, "#ff8a00"], [25, 21.5, "#12b886"]];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><path d="M7.5 7V25" stroke="${ink}" stroke-width="3.4" stroke-linecap="round"/>${B.map(([y, e, c]) => `<path d="M7.5 ${y}H${e}" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`).join("")}${B.map(([y, e, c]) => `<circle cx="${e}" cy="${y}" r="3.3" fill="${paper}" stroke="${c}" stroke-width="2.6"/>`).join("")}</svg>`;
+}
+function handle(t) { // marca de agua discreta, como la de un creador
+  const d = el("div", `position:absolute;left:18px;top:18px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;border-radius:999px;background:rgba(17,19,24,0.72);font-weight:800;font-stretch:112%;font-size:15px;`);
+  d.innerHTML = `<span style="display:flex;width:26px;height:26px;border-radius:7px;background:#111318;align-items:center;justify-content:center">${logo(22)}</span>Escalaibol`;
+  return d;
+}
+
+// ---------- guion v4: dilema A o B (100 BPM, un pulso cada 0.6 s) ----------
+const BLUE = "#2f5bff", ORANGE = "#ff8a00", GREEN = "#12b886", RED = "#ff3b3b", YEL = "#ffd23f", INK = "#111318", PAPER = "#f5f5f1";
+const SHOTS = [
+  { from: 0, to: 2.4, draw: hook },
+  { from: 2.4, to: 6.0, draw: opciones },
+  { from: 6.0, to: 14.4, draw: duelo },
+  { from: 14.4, to: 15.6, draw: pausa },
+  { from: 15.6, to: 21.6, draw: depende },
+  { from: 21.6, to: 26.4, draw: pregunta },
+  { from: 26.4, to: 30.6, draw: cierre },
+];
+window.__DURATION = 30.6;
+const M = window.__META;
+const CLIP0 = 1.0; // segundo del clip en que arranca el duelo
+const TAPS = M["ev-corte"].taps; // [like, cortar, like]
+
+function paperBg() {
+  const d = el("div", `background:${PAPER};background-image:radial-gradient(#d9d9d1 1.2px, transparent 1.3px);background-size:18px 18px`);
+  d.className = "layer"; return d;
+}
+// Etiqueta tipo sticker, algo torcida, en minúsculas (no el típico subtítulo de IA).
+function sticker(t, at, html, css) {
+  const k = backOut((t - at) / 0.22);
+  if (t < at) return null;
+  const d = el("div", `position:absolute;${css};transform:scale(${lerp(0.4, 1, k)}) rotate(var(--r,0deg));opacity:${clamp(k * 2)};`, html);
+  return d;
+}
+const tag = (txt, bg, fg, size = 30, rot = -2) =>
+  `<span style="--r:${rot}deg;display:inline-block;transform:rotate(${rot}deg);background:${bg};color:${fg};border-radius:12px;padding:8px 16px 10px;white-space:nowrap;font-weight:800;font-stretch:108%;font-size:${size}px;line-height:1.05;box-shadow:0 5px 0 rgba(17,19,24,.85);border:3px solid ${INK}">${txt}</span>`;
+
+// Medio cuadro con un clip real: muestra la zona (cy) del clip, en el rectángulo [top, top+h].
+function half(clip, ct, top, h, t, s, cy = 375, z = 1.1, filter = "none") {
+  const v = V[clip];
+  const box = el("div", `position:absolute;left:0;right:0;top:${top}px;height:${h}px;overflow:hidden;background:${PAPER}`);
+  const zz = z * (1 + 0.05 * (1 - easeOut(s / 0.2)));
+  const sc = 1.25 * zz;
+  const ox = 270 - 216 * sc + Math.sin(t * 1.6 + top) * 2, oy = h / 2 - cy * sc + Math.cos(t * 1.2 + top) * 2;
+  v.style.transform = `translate(${ox}px,${oy}px) scale(${zz})`;
+  v.style.filter = filter;
+  box.appendChild(v);
+  return { box, seek: [v, ct] };
+}
+function letter(L, col, top) {
+  return el("div", `position:absolute;left:14px;top:${top}px;width:58px;height:58px;border-radius:16px;background:${col};color:#fff;border:3px solid ${INK};box-shadow:0 4px 0 ${INK};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:36px;font-stretch:120%`, L);
+}
+
+function hook(t, s) {
+  const out = [], seeks = [];
+  const h = half("ev-corte", CLIP0 + TAPS[1] + 1.2, 0, 960, t, s, 380, 1.55 - s * 0.1, "blur(2px) brightness(0.92)");
+  out.push(h.box); seeks.push(h.seek);
+  const sh = el("div", `background:rgba(245,245,241,0.55)`); sh.className = "layer"; out.push(sh);
+  const a = sticker(t, 0.0, tag("pregunta de entrevista 👀", INK, "#fff", 24, -3), "left:40px;top:170px");
+  const b = sticker(t, 0.35, tag("se cae la red entre<br>tus servidores.", "#fff", INK, 44, 1.5), "left:40px;top:250px");
+  const c = sticker(t, 1.2, tag("¿qué le muestras<br>al usuario?", YEL, INK, 44, -2), "left:60px;top:430px");
+  [a, b, c].forEach((x) => x && out.push(x));
+  return { out, seeks };
+}
+function opciones(t, s) {
+  const out = [], seeks = [];
+  const a = half("ev-corte", CLIP0, 0, 478, t, s, 375, 1.1);
+  const b = half("fuerte-corte", CLIP0, 482, 478, t, s, 375, 1.1);
+  out.push(a.box, b.box); seeks.push(a.seek, b.seek);
+  const seam = el("div", `position:absolute;left:0;right:0;top:476px;height:8px;background:${INK}`); out.push(seam);
+  const dim = el("div", `background:rgba(17,19,24,0.35)`); dim.className = "layer"; out.push(dim);
+  const A = sticker(t, 2.4 - 2.4 + 0.1, tag("A · mostrar un dato viejo", BLUE, "#fff", 30, -2), "left:30px;top:200px");
+  const B = sticker(t, 0.7, tag("B · mostrar un error", ORANGE, INK, 30, 2), "left:60px;top:680px");
+  [A, B].forEach((x) => x && out.push(x));
+  // cuenta regresiva en la costura
+  const n = s < 1.2 ? null : s < 1.8 ? 3 : s < 2.4 ? 2 : s < 3.0 ? 1 : 0;
+  if (n !== null) {
+    const ph = ((s - 1.2) % 0.6) / 0.6;
+    const k = backOut(ph / 0.35);
+    const c = el("div", `position:absolute;left:50%;top:480px;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:${n ? "#fff" : RED};color:${n ? INK : "#fff"};border:5px solid ${INK};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:${n ? 66 : 30}px;transform:scale(${lerp(1.5, 1, k)})`, n ? String(n) : "¡ya!");
+    out.push(c);
+  }
+  const cm = sticker(t, 1.2, tag("comenta A o B 👇", "#fff", INK, 20, 3), "right:24px;top:560px");
+  if (cm) out.push(cm);
+  return { out, seeks };
+}
+function duelo(t, s) {
+  const out = [], seeks = [];
+  const ct = CLIP0 + s;
+  const a = half("ev-corte", ct, 0, 478, t, s, 375, 1.1);
+  const b = half("fuerte-corte", ct, 482, 478, t, s, 375, 1.1);
+  out.push(a.box, b.box); seeks.push(a.seek, b.seek);
+  out.push(el("div", `position:absolute;left:0;right:0;top:476px;height:8px;background:${INK}`));
+  out.push(letter("A", BLUE, 16), letter("B", ORANGE, 498));
+  const g = (x) => x - CLIP0 + 0.15; // tiempo de duelo para un toque del clip
+  const [l1, cut, l2] = TAPS.map(g);
+  const seamTag = (at, txt, bg, fg) => sticker(t, at, tag(txt, bg, fg, 26, -1.5), "left:0;right:0;top:452px;text-align:center");
+  let st = null;
+  if (s >= cut) st = seamTag(cut, "✂️ se corta la red", RED, "#fff");
+  else if (s >= l1) st = seamTag(l1, "das un like ❤️", "#fff", INK);
+  if (st) out.push(st);
+  const notes = [];
+  if (s > l1 + 0.6 && s < cut) {
+    notes.push(sticker(t, l1 + 0.6, tag("responde al instante", "#fff", BLUE, 22, -2), "right:20px;top:22px"));
+    notes.push(sticker(t, l1 + 0.6, tag("espera a que todos confirmen…", "#fff", ORANGE, 22, 2), "right:20px;top:504px"));
+  }
+  if (s > l2 + 0.5) {
+    notes.push(sticker(t, l2 + 0.5, tag("sigue aceptando likes ✅", "#fff", "#0d7a55", 22, -2), "right:20px;top:22px"));
+    notes.push(sticker(t, l2 + 0.5, tag("rechaza el like ❌", "#fff", "#c62828", 22, 2), "right:20px;top:504px"));
+  }
+  notes.forEach((x) => x && out.push(x));
+  return { out, seeks };
+}
+function pausa(t, s) {
+  const out = [], seeks = [];
+  const ct = CLIP0 + 8.4;
+  const a = half("ev-corte", ct, 0, 478, t, 1, 375, 1.1, "grayscale(1) brightness(0.7)");
+  const b = half("fuerte-corte", ct, 482, 478, t, 1, 375, 1.1, "grayscale(1) brightness(0.7)");
+  out.push(a.box, b.box); seeks.push(a.seek, b.seek);
+  out.push(el("div", `position:absolute;left:0;right:0;top:476px;height:8px;background:${INK}`));
+  const q = sticker(t, 0.05, tag("¿cuál es la correcta?", YEL, INK, 42, -3), "left:0;right:0;top:430px;text-align:center");
+  if (q) out.push(q);
+  return { out, seeks };
+}
+function depende(t, s) {
+  const out = [paperBg()];
+  const big = sticker(t, 0.05, tag("depende del dato.", INK, "#fff", 44, -2), "left:0;right:0;top:110px;text-align:center");
+  if (big) out.push(big);
+  const card = (at, top, col, L, title, items, rot) => {
+    const k = backOut((s - at) / 0.3);
+    if (s < at) return null;
+    return el("div", `position:absolute;left:34px;right:34px;top:${top}px;background:#fff;border:3px solid ${INK};border-radius:22px;box-shadow:0 6px 0 ${INK};padding:18px 20px;transform:translateX(${lerp(rot > 0 ? 300 : -300, 0, k)}px) rotate(${rot}deg)`,
+      `<div style="display:flex;align-items:center;gap:12px"><span style="display:inline-flex;width:44px;height:44px;border-radius:12px;background:${col};color:#fff;border:3px solid ${INK};align-items:center;justify-content:center;font-weight:900;font-size:26px">${L}</span><span style="font-weight:900;font-stretch:110%;font-size:27px;color:${INK}">${title}</span></div>
+       <div style="margin-top:12px;font-weight:600;font-size:23px;color:#3b404c;line-height:1.35">${items}</div>`);
+  };
+  [card(0.8, 250, BLUE, "A", "consistencia eventual", "❤️ likes · 👀 vistas · 🖼️ foto de perfil<br><span style='color:#5b6170;font-size:19px'>si llega 2 s tarde, nadie pierde nada</span>", -1.5),
+   card(2.2, 480, ORANGE, "B", "consistencia fuerte", "💸 saldo del banco · 💺 último asiento<br><span style='color:#5b6170;font-size:19px'>un dato viejo aquí cuesta dinero</span>", 1.5)].forEach((x) => x && out.push(x));
+  return { out, seeks: [] };
+}
+function pregunta(t, s) {
+  const out = [], seeks = [];
+  const h = half("diagrama", 0.5 + s * 0.6, 0, 960, t, s, 250, 1.7 + s * 0.04, "blur(5px) brightness(1.02)");
+  out.push(h.box); seeks.push(h.seek);
+  const wash = el("div", `background:rgba(245,245,241,0.6)`); wash.className = "layer"; out.push(wash);
+  const a = sticker(t, 0.05, tag("por eso, en el minuto 1<br>de cualquier diseño, pregunta:", "#fff", INK, 28, -1.5), "left:34px;top:190px");
+  const b = sticker(t, 1.0, tag("“¿qué es peor aquí:<br>un dato viejo<br>o un error?”", BLUE, "#fff", 46, 2), "left:44px;top:350px");
+  [a, b].forEach((x) => x && out.push(x));
+  return { out, seeks };
+}
+function cierre(t, s) {
+  const out = [paperBg()];
+  const k = backOut(s / 0.35);
+  const ic = el("div", `position:absolute;left:50%;top:170px;width:140px;height:140px;margin-left:-70px;border-radius:32px;background:${INK};display:flex;align-items:center;justify-content:center;border:3px solid ${INK};box-shadow:0 7px 0 rgba(17,19,24,.35);transform:scale(${lerp(0.3, 1, k)}) rotate(${lerp(20, -4, k)}deg);opacity:${clamp(k * 2)}`);
+  ic.innerHTML = logo(118); out.push(ic);
+  const n = sticker(t, 0.35, `<span style="font-weight:900;font-stretch:125%;font-size:50px;color:${INK}">Escalaibol</span>`, "left:0;right:0;top:340px;text-align:center");
+  const d = sticker(t, 0.8, tag("diseño de sistemas, pero visual", YEL, INK, 26, -2), "left:0;right:0;top:420px;text-align:center");
+  const f = sticker(t, 1.6, tag("sígueme 👉 y dime: ¿A o B?", INK, "#fff", 30, 1.5), "left:0;right:0;top:520px;text-align:center");
+  [n, d, f].forEach((x) => x && out.push(x));
+  return { out, seeks: [] };
+}
+
+// ---------- render determinista ----------
+const SAFE_BAR = (t) => {
+  const p = clamp(t / window.__DURATION);
+  const d = el("div", `position:absolute;left:0;top:0;height:5px;width:${p * 100}%;background:${YEL};`); return d;
+};
+window.__render = async (t) => {
+  const shot = SHOTS.find((x) => t >= x.from && t < x.to) ?? SHOTS[SHOTS.length - 1];
+  const { out, seeks } = shot.draw(t, t - shot.from);
+  for (const [v, ct] of seeks) {
+    const target = Math.min(Math.max(0, ct), v.duration - 0.04);
+    if (Math.abs(v.currentTime - target) > 0.001) {
+      await new Promise((r) => { v.addEventListener("seeked", r, { once: true }); v.currentTime = target; });
+    }
+  }
+  stage.replaceChildren(...out, SAFE_BAR(t));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+};
+window.__ready = Promise.all([document.fonts.load('900 40px "Archivo"'), document.fonts.load('600 16px "JBM"'),
+  ...Object.values(V).map((v) => new Promise((r) => (v.readyState >= 2 ? r() : v.addEventListener("loadeddata", r, { once: true }))))]);
+</script>
+</body>
+</html>

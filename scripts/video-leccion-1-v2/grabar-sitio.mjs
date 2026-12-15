@@ -122,6 +122,26 @@ await clip("portada", { url: BASE }, async (page) => {
   await page.waitForTimeout(1200);
 });
 
+
+for (const [name, idx] of [["ev-corte", 0], ["fuerte-corte", 1]]) {
+  await clip(name, {}, async (page, tap, rect) => {
+    const like = page.getByRole("button", { name: /Dar like/ }).nth(idx);
+    const cut = page.getByRole("button", { name: /Cortar la red/ }).nth(idx);
+    await like.scrollIntoViewIfNeeded();
+    const bb = await like.boundingBox();
+    await page.evaluate((y) => scrollBy(0, y - 560), bb.y);
+    await page.waitForTimeout(300);
+    await rect("like", like);
+    await page.waitForTimeout(700);
+    await tap(like);
+    await page.waitForTimeout(3800);
+    await tap(cut);
+    await page.waitForTimeout(700);
+    await tap(like);
+    await page.waitForTimeout(3500);
+  });
+}
+
 await clip("diagrama", { url: BASE, scrollTo: 430 }, async (page) => {
   await page.waitForTimeout(4500);
 });

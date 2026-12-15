@@ -13,7 +13,7 @@ const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gestur
 const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 2 });
 page.on("pageerror", (e) => console.error("pageerror", e.message));
 await page.addInitScript((m) => { window.__META = m; }, meta);
-await page.goto("file://" + path.join(here, "comp/index.html"));
+await page.goto("file://" + path.join(here, "comp", process.env.PAGE ?? "index.html"));
 await page.evaluate(() => window.__ready);
 const total = await page.evaluate(() => window.__DURATION);
 if (a1 === "--stills") {
