@@ -333,8 +333,7 @@ function End() {
         );
       })}
       <Type text="Escalaibol" x={540} y={1100} size={120} from={t + 34} cps={30} weight={900} stretch={120} />
-      <Type text="Entendiendo cómo funciona la tecnología" x={540} y={1190} size={46} color={MUTED} from={t + 46} cps={60} weight={600} stretch={100} />
-      <Type text="sígueme para el siguiente →" x={540} y={1320} size={58} color={BLUE} from={t + 56} cps={60} weight={800} />
+      <Type text="Entendiendo cómo funciona la tecnología" x={540} y={1195} size={50} color={MUTED} from={t + 46} cps={60} weight={600} stretch={100} />
     </g>
   );
 }
