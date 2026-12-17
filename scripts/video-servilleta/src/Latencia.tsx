@@ -83,9 +83,32 @@ function Draw({ ds, from, to, color = INK, width = 5, fill }: { ds: string[]; fr
 }
 
 /** Texto que se teclea con cursor de bloque. */
+// Mide el texto con la fuente real y reduce el tamaño si no cabe en el ancho del video.
+let probe: SVGTextElement | null = null;
+function fitSize(text: string, size: number, x: number, anchor: string, mono: boolean, weight: number, stretch: number) {
+  if (!probe) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("style", "position:absolute;left:-9999px;top:0;visibility:hidden");
+    probe = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    svg.appendChild(probe);
+    document.body.appendChild(svg);
+  }
+  probe.setAttribute("font-family", mono ? "JBM" : "Archivo");
+  probe.setAttribute("font-weight", String(mono ? 600 : weight));
+  probe.setAttribute("font-stretch", `${stretch}%`);
+  probe.setAttribute("font-size", String(size));
+  probe.setAttribute("letter-spacing", mono ? "0" : "-0.5");
+  probe.textContent = text + "▍";
+  const w = probe.getComputedTextLength();
+  const M = 56;
+  const avail = anchor === "middle" ? 2 * Math.min(x, 1080 - x) - 2 * M : anchor === "start" ? 1080 - M - x : x - M;
+  return w > avail ? Math.floor((size * avail) / w) : size;
+}
+
 function Type({ text, x, y, size = 64, color = INK, from, cps = 28, anchor = "middle", mono = false, weight = 800, stretch = 110 }: { text: string; x: number; y: number; size?: number; color?: string; from: number; cps?: number; anchor?: "start" | "middle" | "end"; mono?: boolean; weight?: number; stretch?: number }) {
   const f = useCurrentFrame();
   if (f < from) return null;
+  size = fitSize(text, size, x, anchor, mono, weight, stretch);
   const chars = Array.from(text);
   const n = Math.min(chars.length, Math.floor(((f - from) / 30) * cps) + 1);
   const typing = n < chars.length;
@@ -257,8 +280,10 @@ function App() {
               <Type text="2 min" x={760} y={y + 34} size={38} color={ORANGE} anchor="start" from={c + 66 + i * 4} weight={800} />
             </React.Fragment>
           ))}
-          <Type text="THROUGHPUT ↑ = cuántos atiendes por hora" x={540} y={1450} size={48} color={BLUE} from={c + 96} cps={50} weight={900} stretch={100} />
-          <Type text="pero cada cliente sigue tardando 2 min" x={540} y={1540} size={46} color={ORANGE} from={c + 128} cps={50} weight={800} stretch={100} />
+          <Type text="THROUGHPUT ↑" x={540} y={1440} size={64} color={BLUE} from={c + 96} cps={40} weight={900} />
+          <Type text="= cuántos atiendes por hora" x={540} y={1515} size={46} from={c + 104} cps={50} weight={700} stretch={100} />
+          <Type text="pero a cada cliente lo siguen" x={540} y={1620} size={46} color={MUTED} from={c + 126} cps={50} weight={700} stretch={100} />
+          <Type text="atendiendo en 2 min" x={540} y={1690} size={54} color={ORANGE} from={c + 136} cps={50} weight={900} />
         </>
       )}
     </g>
