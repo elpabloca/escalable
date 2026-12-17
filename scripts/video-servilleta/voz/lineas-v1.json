@@ -1,0 +1,6 @@
+["Le pusiste diez servidores más a tu app… y no va más rápido.",
+ "Imagina un supermercado con una sola caja. Cada cliente tarda dos minutos: eso es latencia.",
+ "Abres seis cajas y atiendes seis veces más gente por hora: eso es throughput. Pero cada cliente sigue tardando dos minutos.",
+ "Y si llega demasiada gente, la fila se dispara. Cuando el sistema llega a su límite, la latencia explota.",
+ "Para responder más rápido: caché y CDN. Para aguantar más gente: más servidores.",
+ "Escalaibol. Entendiendo cómo funciona la tecnología."]

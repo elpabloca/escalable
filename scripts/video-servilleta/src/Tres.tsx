@@ -10,7 +10,7 @@ import { Edges, Grid, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { Type } from "./Latencia";
 
-export const DURATION_T = 900;
+export const DURATION_T = 1035;
 const W = 1080, H = 1920, FOV = 50;
 
 const BG = "#070a12";
@@ -23,7 +23,7 @@ const STEEL = "#1b2335";
 
 const C = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const io = Easing.inOut(Easing.cubic);
-const S = { hook: 0, app: 96, crash: 246, redesign: 426, ask: 606, end: 786 };
+const S = { hook: 0, app: 114, crash: 309, redesign: 522, ask: 726, end: 897 };
 
 /** 0→1 con un pequeño rebote: así "sale del piso" cada pieza. */
 function rise(f: number, from: number, dur = 16) {
@@ -114,7 +114,7 @@ function Steel() {
 function Rise({ k, h = 2, children, position = [0, 0, 0] }: { k: number; h?: number; children: React.ReactNode; position?: [number, number, number] }) {
   if (k <= 0) return null;
   return (
-    <group position={[position[0], position[1] + (k - 1) * h, position[2]]} scale={[1, Math.max(0.001, Math.min(1.15, k)), 1]}>
+    <group position={[position[0], position[1] + Math.min(0, k - 1) * h * 0.15, position[2]]} scale={[1, Math.max(0.001, Math.min(1.15, k)), 1]}>
       {children}
     </group>
   );
