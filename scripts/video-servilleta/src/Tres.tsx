@@ -3,14 +3,14 @@
 // cámara vuela de una escena a la siguiente. El texto va encima en SVG y algunas
 // etiquetas siguen a los objetos proyectando su posición 3D a la pantalla.
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { Edges, Grid, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
-import { Type } from "./Latencia";
+import { Type, Latencia } from "./Latencia";
 
-export const DURATION_T = 1035;
+export const DURATION_T = 900;
 const W = 1080, H = 1920, FOV = 50;
 
 const BG = "#070a12";
@@ -23,7 +23,7 @@ const STEEL = "#1b2335";
 
 const C = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const io = Easing.inOut(Easing.cubic);
-const S = { hook: 0, app: 114, crash: 309, redesign: 522, ask: 726, end: 897 };
+const S = { hook: 0, app: 96, crash: 246, redesign: 426, ask: 606, end: 786 };
 
 /** 0→1 con un pequeño rebote: así "sale del piso" cada pieza. */
 function rise(f: number, from: number, dur = 16) {
@@ -60,7 +60,8 @@ function poseAsk(f: number): Pose {
 }
 function poseEnd(f: number): Pose {
   const k = io(lin(f, S.end, S.end + 60));
-  return { p: add(V([0, 3.5, 22], [0, 4.2, 19], k), ST.end), t: add([0, 2.2, 0], ST.end) };
+  // el cierre ahora es plano: la cámara solo sube y se aleja de la última escena
+  return { p: add(V([0, 12, 22], [0, 14, 24], k), ST.ask), t: add([0, 7, 0], ST.ask) };
 }
 const POSES: [number, (f: number) => Pose][] = [
   [S.hook, poseHook],
@@ -538,10 +539,23 @@ function Overlay() {
       </During>
 
       <During a={e} b={DURATION_T + 20}>
-        <Type text="Escalaibol" x={540} y={1440} size={124} from={e + 36} cps={30} weight={900} stretch={120} />
-        <Type text="Entendiendo cómo funciona la tecnología" x={540} y={1540} size={50} color={MUTED} from={e + 48} cps={60} weight={600} stretch={100} />
       </During>
     </svg>
+  );
+}
+
+/** Cierre igual al del primer video de la lección: la E dibujada en plano, "Escalaibol" y el lema. */
+function FinalPlano() {
+  const f = useCurrentFrame();
+  if (f < S.end + 3) return null;
+  const o = interpolate(f, [S.end + 3, S.end + 9], [0, 1], C);
+  return (
+    <AbsoluteFill style={{ opacity: o }}>
+      {/* mismo cuadro del video plano: sus frames coinciden con los de este (el cierre empieza en 786 en ambos) */}
+      <Sequence from={0} layout="none">
+        <Latencia />
+      </Sequence>
+    </AbsoluteFill>
   );
 }
 
@@ -551,5 +565,6 @@ export const Tres: React.FC = () => (
       <World />
     </ThreeCanvas>
     <Overlay />
+    <FinalPlano />
   </AbsoluteFill>
 );
