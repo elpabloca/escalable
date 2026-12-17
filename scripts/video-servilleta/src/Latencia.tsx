@@ -10,10 +10,10 @@ const BG = "#090c13";
 const GRID = "#151b28";
 const INK = "#e8ecf4";
 const MUTED = "#7d869c";
-const BLUE = "#4d7cff";
-const ORANGE = "#ff9a1f";
-const RED = "#ff4d5e";
-const GREEN = "#22d3a0";
+const BLUE = "#4f7bff"; // azul del logo, un punto más claro para fondo oscuro
+const ORANGE = "#ff8a00";
+const RED = "#ff8a00"; // sin rojo: los avisos usan el naranja del logo
+const GREEN = "#12b886";
 
 const h = delayRender("fuentes");
 Promise.all([
@@ -59,8 +59,9 @@ function Draw({ ds, from, to, color = INK, width = 5, fill }: { ds: string[]; fr
   const n = ds.length;
   const active = Math.min(n - 1, Math.floor(p * n));
   const fillK = fill ? interpolate(f, [to - 4, to + 8], [0, 1], C) : 0;
+  const rise = interpolate(f, [from, from + 10], [36, 0], { ...C, easing: Easing.out(Easing.cubic) });
   return (
-    <g>
+    <g transform={`translate(0 ${rise})`}>
       {fill && <path d={ds[0]} fill={fill} opacity={0.22 * fillK} />}
       <g filter="url(#glow)">
         {ds.map((d, i) => {
@@ -109,19 +110,25 @@ function Type({ text, x, y, size = 64, color = INK, from, cps = 28, anchor = "mi
   const f = useCurrentFrame();
   if (f < from) return null;
   size = fitSize(text, size, x, anchor, mono, weight, stretch);
-  const chars = Array.from(text);
-  const n = Math.min(chars.length, Math.floor(((f - from) / 30) * cps) + 1);
-  const typing = n < chars.length;
-  const blink = typing || Math.floor((f - from) / 8) % 2 === 0;
-  const showCursor = f - from < (chars.length / cps) * 30 + 20 && blink;
+  const words = text.split(" ");
+  const step = Math.max(2, Math.round(30 / Math.max(6, cps / 3)));
   return (
     <text x={x} y={y} fontFamily={mono ? "JBM" : "Archivo"} fontWeight={mono ? 600 : weight} fontStretch={`${stretch}%`} fontSize={size} fill={color} textAnchor={anchor} letterSpacing={mono ? 0 : -0.5}>
-      {chars.map((c, i) => (
-        <tspan key={i} opacity={i < n ? 1 : 0}>
-          {c}
-        </tspan>
-      ))}
-      {showCursor && <tspan fill={color} opacity={0.9}>▍</tspan>}
+      {(() => {
+        // dy relativo (una posición absoluta partiría el texto en trozos y rompería el centrado)
+        let prev = 0;
+        return words.map((w, i) => {
+          const k = interpolate(f, [from + i * step, from + i * step + 10], [0, 1], { ...C, easing: Easing.out(Easing.cubic) });
+          const off = (1 - k) * size * 0.7;
+          const dy = off - prev;
+          prev = off;
+          return (
+            <tspan key={i} dy={dy} opacity={k}>
+              {(i ? " " : "") + w}
+            </tspan>
+          );
+        });
+      })()}
     </text>
   );
 }
@@ -230,17 +237,30 @@ const clock = (x: number, y: number, r = 34) => [circ(x, y, r), ln(x, y, x, y - 
 const register = (x: number, y: number, w = 150, hh = 110) => [rrect(x, y, w, hh, 14), ln(x + 20, y + 30, x + w - 20, y + 30), rrect(x + 20, y + 50, w - 40, 40, 8)];
 
 function Hook() {
-  const f = useCurrentFrame();
-  const g = f > 40 && f < 50 ? Math.sin(f * 7) * 10 : 0;
   return (
     <g>
-      <Type text="Le pusiste 10 servidores" x={540} y={660} size={70} from={2} cps={50} />
-      <Type text="más a tu app…" x={540} y={760} size={70} from={20} cps={50} />
-      <g transform={`translate(${g} 0)`}>
-        <Type text="y NO va más rápido" x={540} y={930} size={82} color={RED} from={34} cps={40} weight={900} stretch={115} />
-      </g>
-      <Type text="¿por qué? 🤔" x={540} y={1080} size={80} from={58} cps={40} />
+      <Type text="Le pusiste 10 servidores" x={540} y={660} size={70} color={BLUE} from={2} cps={50} weight={900} />
+      <Type text="más a tu app…" x={540} y={760} size={70} from={14} cps={50} />
+      <Type text="y NO va más rápido" x={540} y={930} size={82} color={ORANGE} from={30} cps={40} weight={900} stretch={115} />
+      <Type text="¿por qué? 🤔" x={540} y={1080} size={80} color={GREEN} from={56} cps={40} />
     </g>
+  );
+}
+
+// Flujo vertical: el cliente abajo, la petición sube a la caja.
+function Column({ x, from, s = 1, clockR = 46, showText = true }: { x: number; from: number; s?: number; clockR?: number; showText?: boolean }) {
+  const yb = 1330; // base
+  const py = yb, ay1 = yb - 110 * s, ay2 = yb - 220 * s, rh = 120 * s, rw = 190 * s;
+  const ry = ay2 - rh - 10 * s, cy = ry - 30 * s - clockR;
+  return (
+    <>
+      <Draw ds={person(x, py, s)} from={from} to={from + 14} width={s < 1 ? 4 : 5} />
+      <Draw ds={arrowDs(x, ay1, x, ay2)} from={from + 10} to={from + 18} color={MUTED} width={4} />
+      <Flow d={ln(x, ay1, x, ay2)} from={from + 20} n={2} dur={40} />
+      <Draw ds={register(x - rw / 2, ry, rw, rh)} from={from + 16} to={from + 30} width={s < 1 ? 4 : 5} />
+      <Draw ds={clock(x, cy, clockR)} from={from + 28} to={from + 40} color={ORANGE} width={s < 1 ? 4 : 6} />
+      {showText && <Type text="2 min" x={x} y={cy - clockR - 18} size={s < 1 ? 34 : 50} color={ORANGE} from={from + 38} weight={900} />}
+    </>
   );
 }
 
@@ -248,42 +268,30 @@ function App() {
   const f = useCurrentFrame();
   const a = S.app, c = S.crash;
   const more = f >= c;
-  const ys = [620, 750, 880, 1010, 1140, 1270];
+  const xs = [140, 300, 460, 620, 780, 940];
   return (
     <g>
       {!more ? (
         <>
           <Type text="imagina un supermercado" x={540} y={410} size={68} color={MUTED} from={a + 4} cps={44} />
           <Type text="con una sola caja" x={540} y={520} size={88} color={GREEN} from={a + 16} cps={34} weight={900} />
-          <Draw ds={person(220, 860)} from={a + 24} to={a + 40} />
-          <Label x={220} y={990} a="cliente" b="petición" color={INK} from={a + 38} />
-          <Draw ds={arrowDs(300, 840, 430, 840)} from={a + 44} to={a + 52} color={MUTED} width={4} />
-          <Draw ds={register(450, 790, 200, 130)} from={a + 52} to={a + 70} />
-          <Label x={550} y={990} a="cajera" b="servidor" color={INK} from={a + 68} />
-          <Draw ds={clock(820, 850, 60)} from={a + 76} to={a + 92} color={ORANGE} width={6} />
-          <Type text="2 min" x={820} y={970} size={52} color={ORANGE} from={a + 90} weight={900} />
-          <Flow d={ln(300, 840, 430, 840)} from={a + 56} n={2} dur={45} />
-          <Type text="LATENCIA =" x={540} y={1180} size={64} color={ORANGE} from={a + 100} cps={40} weight={900} />
-          <Type text="cuánto tardan en atenderte" x={540} y={1260} size={52} from={a + 110} cps={50} weight={700} stretch={100} />
+          <Column x={540} from={a + 24} />
+          <Label x={790} y={1310} a="cliente" b="petición" color={INK} from={a + 30} />
+          <Label x={790} y={1040} a="cajera" b="servidor" color={INK} from={a + 46} />
+          <Type text="LATENCIA =" x={540} y={1520} size={68} color={ORANGE} from={a + 84} cps={40} weight={900} />
+          <Type text="cuánto tardan en atenderte" x={540} y={1600} size={52} from={a + 94} cps={50} weight={700} stretch={100} />
         </>
       ) : (
         <>
           <Type text="abres 6 cajas:" x={540} y={410} size={68} color={MUTED} from={c + 2} cps={44} />
           <Type text="30 → 180 clientes/hora" x={540} y={520} size={78} color={BLUE} from={c + 12} cps={40} weight={900} />
-          {ys.map((y, i) => (
-            <React.Fragment key={i}>
-              <Draw ds={person(280, y + 40, 0.55)} from={c + 24 + i * 4} to={c + 32 + i * 4} width={4} />
-              <Draw ds={arrowDs(335, y + 20, 450, y + 20)} from={c + 30 + i * 4} to={c + 36 + i * 4} color={MUTED} width={4} />
-              <Draw ds={register(465, y - 25, 150, 90)} from={c + 32 + i * 4} to={c + 44 + i * 4} width={4} />
-              <Flow d={ln(335, y + 20, 450, y + 20)} from={c + 44} n={2} dur={40} />
-              <Draw ds={clock(710, y + 20, 30)} from={c + 60 + i * 4} to={c + 68 + i * 4} color={ORANGE} width={4} />
-              <Type text="2 min" x={760} y={y + 34} size={38} color={ORANGE} anchor="start" from={c + 66 + i * 4} weight={800} />
-            </React.Fragment>
+          {xs.map((x, i) => (
+            <Column key={i} x={x} from={c + 22 + i * 3} s={0.62} clockR={30} />
           ))}
-          <Type text="THROUGHPUT ↑" x={540} y={1440} size={64} color={BLUE} from={c + 96} cps={40} weight={900} />
-          <Type text="= cuántos atiendes por hora" x={540} y={1515} size={46} from={c + 104} cps={50} weight={700} stretch={100} />
-          <Type text="pero a cada cliente lo siguen" x={540} y={1620} size={46} color={MUTED} from={c + 126} cps={50} weight={700} stretch={100} />
-          <Type text="atendiendo en 2 min" x={540} y={1690} size={54} color={ORANGE} from={c + 136} cps={50} weight={900} />
+          <Type text="THROUGHPUT ↑" x={540} y={1470} size={64} color={BLUE} from={c + 96} cps={40} weight={900} />
+          <Type text="= cuántos atiendes por hora" x={540} y={1545} size={46} from={c + 104} cps={50} weight={700} stretch={100} />
+          <Type text="pero a cada cliente lo siguen" x={540} y={1650} size={46} color={MUTED} from={c + 126} cps={50} weight={700} stretch={100} />
+          <Type text="atendiendo en 2 min" x={540} y={1720} size={54} color={ORANGE} from={c + 136} cps={50} weight={900} />
         </>
       )}
     </g>
