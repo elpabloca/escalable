@@ -404,3 +404,4 @@ export const Latencia: React.FC = () => {
     </AbsoluteFill>
   );
 };
+export { Type };
