@@ -211,8 +211,8 @@ function Hook() {
   const g = f > 40 && f < 50 ? Math.sin(f * 7) * 10 : 0;
   return (
     <g>
-      <Type text="Le pusiste 10 servidores" x={540} y={660} size={80} from={2} cps={50} />
-      <Type text="más a tu app…" x={540} y={770} size={80} from={20} cps={50} />
+      <Type text="Le pusiste 10 servidores" x={540} y={660} size={70} from={2} cps={50} />
+      <Type text="más a tu app…" x={540} y={760} size={70} from={20} cps={50} />
       <g transform={`translate(${g} 0)`}>
         <Type text="y NO va más rápido" x={540} y={930} size={82} color={RED} from={34} cps={40} weight={900} stretch={115} />
       </g>
