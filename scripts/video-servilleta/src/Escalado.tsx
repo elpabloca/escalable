@@ -525,3 +525,4 @@ export const Escalado: React.FC = () => (
     <FinalPlano />
   </AbsoluteFill>
 );
+export { Rack, Phone, Tube, Db, CartCube };

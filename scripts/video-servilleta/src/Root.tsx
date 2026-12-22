@@ -5,6 +5,7 @@ import { Simple, DURATION_S } from "./Simple";
 import { Latencia, DURATION_L } from "./Latencia";
 import { Tres, DURATION_T } from "./Tres";
 import { Escalado, DURATION_E } from "./Escalado";
+import { Explicado, DURATION_X } from "./Explicado";
 export const Root = () => (
   <>
     <Composition id="Servilleta" component={Servilleta} durationInFrames={DURATION} fps={30} width={1080} height={1920} />
@@ -13,5 +14,6 @@ export const Root = () => (
     <Composition id="Latencia" component={Latencia} durationInFrames={DURATION_L} fps={30} width={1080} height={1920} />
     <Composition id="Tres" component={Tres} durationInFrames={DURATION_T} fps={30} width={1080} height={1920} />
     <Composition id="Escalado" component={Escalado} durationInFrames={DURATION_E} fps={30} width={1080} height={1920} />
+    <Composition id="Explicado" component={Explicado} durationInFrames={DURATION_X} fps={30} width={1080} height={1920} />
   </>
 );
