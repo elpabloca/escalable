@@ -22,6 +22,16 @@ import {
   RoundTripFigure,
   UnitStairsFigure,
 } from "@/components/illustrations/LatencyFigures";
+import CartSim from "@/components/interactive/CartSim";
+import CapPartitionSim from "@/components/interactive/CapPartitionSim";
+import {
+  BusFleetFigure,
+  CapExamplesFigure,
+  CapTriangleFigure,
+  OverloadFigure,
+  ScaleCompareFigure,
+  TypicalArchFigure,
+} from "@/components/illustrations/ScalingFigures";
 import { IgConsistency, IgFunctional, IgNonFunctional } from "@/components/stories/InstagramAnswer";
 
 function textOf(node: ReactNode): string {
@@ -67,6 +77,14 @@ const components: MDXComponents = {
   PercentileFigure,
   UnitStairsFigure,
   HumanScaleFigure,
+  CartSim,
+  CapPartitionSim,
+  OverloadFigure,
+  ScaleCompareFigure,
+  BusFleetFigure,
+  TypicalArchFigure,
+  CapTriangleFigure,
+  CapExamplesFigure,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}
