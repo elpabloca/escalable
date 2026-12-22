@@ -54,6 +54,24 @@ export const tracks: Track[] = [
         note: "Ejercicio: requisitos de Instagram.",
       },
       {
+        slug: "latencia-y-throughput",
+        title: "Latencia y throughput",
+        summary:
+          "Cuánto tarda una petición y cuántas atiendes por segundo: por qué no son lo mismo, qué pasa al llegar al límite, percentiles y los números de latencia que conviene saber.",
+        minutes: 35,
+        topics: ["Latencia", "Throughput", "Saturación", "Lotes", "Percentiles p50 y p99", "Unidades de tiempo"],
+        note: "Ejercicio: ¿latencia o throughput? Pagos contra logs.",
+      },
+      {
+        slug: "escalado-y-cap",
+        title: "Escalado vertical y horizontal, y CAP",
+        summary:
+          "Qué hacer cuando un servidor ya no da abasto: una máquina más grande o más máquinas, por qué los servidores deben ser sin estado y qué elegir cuando la red entre copias falla.",
+        minutes: 35,
+        topics: ["Escalado vertical", "Escalado horizontal", "Servidores sin estado", "Teorema CAP", "Consistencia vs disponibilidad"],
+        note: "Ejercicio: el carrito que desaparece y C o A para boletas, YouTube y Nequi.",
+      },
+      {
         slug: "fundamentos",
         title: "Fundamentos: pensar en escala",
         summary:

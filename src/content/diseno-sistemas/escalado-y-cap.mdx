@@ -1,0 +1,161 @@
+## El problema
+
+Tu app crece y un solo servidor ya no da abasto: la CPU va al 100 % y las respuestas se ponen lentas. Como viste en la lección anterior, cuando un sistema llega a su límite de throughput, la latencia se dispara.
+
+<OverloadFigure />
+
+Tienes dos caminos: hacer **más grande** esa máquina, o poner **más máquinas**. Los dos funcionan, cuestan distinto y te obligan a cambiar cosas distintas.
+
+<Callout type="idea" title="Analogía: un bus o una flota">
+  Escalar verticalmente es cambiar tu carro por un bus más grande. Escalar horizontalmente es armar una flota de carros con un despachador que asigna los viajes.
+</Callout>
+
+<BusFleetFigure />
+
+## Escalado vertical: un servidor más grande
+
+En inglés, **scale up**. Le pones más CPU, más RAM y un disco más rápido a la misma máquina.
+
+- **Ventajas:** es lo más simple. No cambias el código y no tienes que coordinar varias máquinas.
+- **Desventajas:** tiene un **techo** (la máquina más grande que existe), cada salto de tamaño sale **cada vez más caro**, y sigue siendo un **único punto de falla**: si esa máquina se cae, se cae todo.
+
+## Escalado horizontal: más servidores iguales
+
+En inglés, **scale out**. Pones varios servidores y un **load balancer** delante que reparte las peticiones entre ellos.
+
+- **Ventajas:** prácticamente no tiene techo, usas máquinas baratas y, si una se cae, las demás siguen atendiendo.
+- **Desventajas:** es más complejo. Necesitas el load balancer, y los servidores deben ser **sin estado (stateless)**, como verás en un momento.
+
+<ScaleCompareFigure />
+
+| | Vertical (scale up) | Horizontal (scale out) |
+| --- | --- | --- |
+| **Qué haces** | Una máquina más grande | Más máquinas iguales |
+| **Cambios en el código** | Ninguno | La app no puede guardar estado en el servidor |
+| **Techo** | La máquina más grande que existe | Prácticamente ninguno |
+| **Si falla una máquina** | Cae todo | Pierdes una fracción de la capacidad |
+| **Costo** | Cada salto es más caro que el anterior | Crece de forma lineal |
+| **Complejidad** | Baja | Load balancer, estado compartido, despliegues coordinados |
+
+## El problema del estado
+
+Cuando hay un solo servidor, guardar la sesión del usuario en su memoria funciona perfecto. Con varios, **la siguiente petición puede caer en otro servidor**, que no tiene esa información. Pruébalo con un carrito de compras: el load balancer reparte cada petición al siguiente servidor.
+
+<CartSim />
+
+<Callout type="reto" title="Retos">
+  1. Con el carrito **en cada servidor**, agrega un producto y después toca **Ver mi carrito**. ¿Qué te muestra? ¿En qué servidor quedó tu producto?
+  2. Agrega tres productos seguidos y mira la memoria de los servidores. ¿Cuántos productos tiene cada uno? ¿Hay algún servidor que tenga tu carrito completo?
+  3. Cambia a **En Redis** y repite. ¿Por qué ahora no importa qué servidor te atienda?
+  4. Con Redis, ¿qué pasaría si se cae el Servidor 2? ¿Y si se cae Redis? Esa segunda pregunta es la razón por la que Redis también se replica.
+</Callout>
+
+La solución es **sacar el estado de los servidores**: la sesión, el carrito o cualquier dato del usuario se guarda en una base de datos o en una caché compartida como Redis. Así los servidores son intercambiables y el load balancer puede mandar cada petición a cualquiera.
+
+<Callout type="ojo" title="¿Y las sticky sessions?">
+  Otra salida es que el load balancer mande siempre al mismo usuario al mismo servidor (sticky sessions). Funciona, pero si ese servidor se cae, el usuario pierde su carrito, y la carga queda desbalanceada. Es un parche, no una solución.
+</Callout>
+
+## Qué se hace en la práctica
+
+Casi nunca se elige uno solo:
+
+- Los **servidores de aplicación** se escalan **horizontalmente** casi siempre, porque es fácil si son stateless.
+- La **base de datos** se escala **verticalmente** mientras se pueda, porque repartir los datos entre varias máquinas (réplicas y sharding, en la lección de bases de datos II) es mucho más difícil.
+
+<TypicalArchFigure />
+
+<Quiz
+  question="Tienes 3 servidores de aplicación stateless y una base de datos con la CPU al 90 %. Las respuestas se ponen lentas. ¿Qué haces primero?"
+  options={[
+    { text: "Agrego 3 servidores de aplicación más", why: "El cuello de botella es la base de datos. Más servidores de aplicación le mandan todavía más consultas." },
+    { text: "Le doy una máquina más grande a la base de datos", correct: true, why: "Es el cambio más simple y no toca el código. Repartir la base de datos se deja para cuando el escalado vertical ya no alcance o salga demasiado caro (y antes, una caché o réplicas de lectura)." },
+    { text: "Reparto la base de datos en 10 shards", why: "Funcionaría, pero es la opción más compleja y difícil de deshacer. Se usa cuando lo simple ya no alcanza." },
+  ]}
+/>
+
+## La consecuencia: aparecen las copias
+
+En cuanto tienes **varias máquinas guardando el mismo dato** (réplicas de una base de datos, copias en varias regiones, un Redis replicado), surge una pregunta nueva: **¿qué pasa si las copias no están de acuerdo?** Eso es lo que responde el teorema CAP.
+
+## El teorema CAP
+
+Un sistema distribuido quiere tres cosas:
+
+- **C, consistencia:** toda lectura ve la última escritura.
+- **A, disponibilidad:** toda petición recibe una respuesta.
+- **P, tolerancia a particiones:** el sistema sigue funcionando aunque la red entre máquinas falle.
+
+Las fallas de red **siempre** ocurren, así que P no es opcional. Entonces, cuando la red se parte, tienes que elegir entre C y A:
+
+- **Eliges C:** el sistema prefiere no responder antes que responder con un dato viejo.
+- **Eliges A:** el sistema siempre responde, aunque a veces con un dato un poco desactualizado.
+
+<CapTriangleFigure />
+
+Ahora decide tú. El último asiento de un vuelo está copiado en dos réplicas. Ana reserva desde Bogotá y Beto desde Virginia:
+
+<CapPartitionSim />
+
+<Callout type="reto" title="Retos">
+  1. Con la red funcionando, haz que Ana reserve y después pregunta desde Beto. ¿Beto ve el dato correcto? Fíjate en el paquete que viaja entre réplicas.
+  2. **Reinicia, elige C** y corta la red. Haz que Ana reserve. ¿Qué pasa? ¿Y si Beto pregunta? El sistema es correcto, pero no está disponible.
+  3. **Elige A** y corta la red. Haz que Ana reserve y después que Beto pregunte. ¿Qué responde y por qué está mal?
+  4. Sigue en A con la red cortada: haz que **los dos** reserven y reconecta la red. ¿Qué pasó con el asiento? Por eso una aerolínea elige C para la reserva.
+</Callout>
+
+La elección depende de **qué es peor para el negocio**: un error o un dato equivocado.
+
+<CapExamplesFigure />
+
+<Quiz
+  question="¿Qué eliges para el contador de reproducciones de YouTube cuando la red falla?"
+  options={[
+    { text: "C: el contador debe ser exacto siempre", why: "Si el contador no carga, el video tampoco se ve bien. Y nadie sale perjudicado porque diga 1 203 450 en lugar de 1 203 470 por unos segundos." },
+    { text: "A: mostrar un número un poco atrasado", correct: true, why: "Un contador aproximado por un rato no causa ningún daño, y el video sigue funcionando. Cuando la red vuelve, el número se pone al día." },
+  ]}
+/>
+
+Esto se profundiza en la lección de sistemas distribuidos, con PACELC, quórums y modelos de consistencia. Por ahora lo importante es **declarar esa elección en los requisitos no funcionales** de cada diseño.
+
+## Ejercicio
+
+Piénsalo y escribe tu respuesta antes de abrir la de ejemplo.
+
+1. Tu app guarda el carrito de compras en la memoria del servidor. Pasas de 1 a 5 servidores detrás de un load balancer y los usuarios se quejan de que su carrito "desaparece". ¿Por qué pasa y cómo lo arreglas?
+2. Para cada sistema, ¿eliges C o A cuando la red falla? (a) Inventario de boletas de un concierto, (b) contador de reproducciones de YouTube, (c) saldo de Nequi.
+3. Una startup con 1 000 usuarios te pregunta si debe montar 20 servidores desde el primer día. ¿Qué le recomiendas?
+
+<Solution>
+  <SolutionPart n={1} title="El carrito que desaparece">
+    Con un solo servidor, todas las peticiones caían en la misma máquina y el carrito siempre estaba en su memoria. Con 5, el load balancer manda cada petición a cualquiera, así que el usuario agrega un producto en el servidor 1 y luego lo busca en el servidor 3, que no tiene nada. La solución es hacer los servidores **stateless**: guardar el carrito en un almacén compartido (Redis para la sesión, o la base de datos si debe durar), de modo que cualquier servidor lo encuentre. Las sticky sessions lo esconden, pero el carrito se pierde si ese servidor se cae.
+  </SolutionPart>
+
+  <SolutionPart n={2} title="C o A" answer="(a) C, (b) A, (c) C">
+    **(a) Boletas de un concierto: C.** Vender la misma boleta dos veces genera un problema real (dos personas en la misma silla, devoluciones). Mejor decir "intenta en un momento". **(b) Reproducciones de YouTube: A.** Un número atrasado unos segundos no le hace daño a nadie. **(c) Saldo de Nequi: C.** Un saldo viejo podría dejarte gastar dinero que ya no tienes; es preferible un error temporal.
+  </SolutionPart>
+
+  <SolutionPart n={3} title="¿20 servidores para 1 000 usuarios?" answer="No: empezar pequeño, pero stateless">
+    No. 1 000 usuarios caben de sobra en una máquina; 20 servidores serían costo y complejidad sin beneficio. Le recomendaría dos servidores pequeños detrás de un load balancer (para no tener un único punto de falla) y una base de datos gestionada, con la app **sin estado desde el primer día**. Así, cuando los números lo exijan, escalar es agregar máquinas, sin reescribir nada.
+  </SolutionPart>
+</Solution>
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo decirlo en un diseño">
+  “Empiezo con una máquina grande y escalo horizontalmente cuando los números lo exijan. Los servidores de aplicación son stateless, con la sesión en Redis, así que puedo agregar o quitar servidores detrás del load balancer. La base de datos la escalo verticalmente por ahora y agrego réplicas de lectura cuando haga falta. Para los likes y el feed prefiero disponibilidad; para los pagos, consistencia.”
+</Callout>
+
+## Conexión con AWS
+
+- **Vertical:** cambiar el tipo de instancia de **EC2** o de **RDS** (por ejemplo, de `m7g.large` a `m7g.4xlarge`). Requiere un reinicio corto.
+- **Horizontal:** un **Auto Scaling Group** agrega y quita instancias EC2 según la CPU, y un **Application Load Balancer (ALB)** reparte el tráfico entre ellas.
+- **Estado fuera del servidor:** **ElastiCache (Redis)** para sesiones y carritos, o **DynamoDB** para datos que deben durar.
+- **CAP en la práctica:** **DynamoDB** deja elegir en cada lectura entre consistencia eventual (más disponible y barata) y lectura fuertemente consistente.
+
+## Para leer
+
+- [System Design Primer](https://github.com/donnemartin/system-design-primer), secciones "Availability vs consistency" y "CAP theorem".
+- [Hello Interview: Core Concepts](https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts), la parte de "Scaling".
+
+**En resumen:** vertical es simple pero tiene techo y es un único punto de falla; horizontal no tiene techo pero exige servidores sin estado. En la práctica, la app escala horizontal y la base de datos vertical mientras se pueda. Y en cuanto hay copias, la red va a fallar: decide de antemano si prefieres un error (C) o un dato viejo (A).

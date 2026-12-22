@@ -1,0 +1,176 @@
+## El problema
+
+Tu app va lenta y alguien propone "pongamos más servidores". A veces funciona y a veces no cambia nada, y la razón es que **"lento" puede significar dos cosas distintas**: que cada petición tarda mucho, o que llegan más peticiones de las que puedes atender. La primera es un problema de **latencia** y la segunda de **throughput**. Se arreglan con herramientas distintas, así que confundirlas te lleva a gastar dinero en la solución equivocada.
+
+<Callout type="idea" title="Analogía: la cajera del supermercado">
+  La **latencia** es cuánto tarda la cajera en atenderte a ti: 2 minutos. El **throughput** es cuántos clientes atiende en una hora: 30. Si abres 5 cajas más, el supermercado atiende 180 clientes por hora, pero a cada cliente lo siguen atendiendo en 2 minutos.
+</Callout>
+
+## Latencia: cuánto tarda una petición
+
+Es el tiempo desde que el usuario pide algo hasta que recibe la respuesta. Se mide en **milisegundos (ms)**. Por ejemplo: abrir tu feed tarda 200 ms.
+
+<RoundTripFigure />
+
+Ese viaje incluye todo: la red de ida, el trabajo del servidor (consultar la base de datos, llamar a otros servicios) y la red de vuelta. Por eso un servidor rapidísimo en Virginia puede sentirse lento desde Bogotá: la distancia también es latencia.
+
+## Throughput: cuántas peticiones atiendes por segundo
+
+"Throughput" se traduce como rendimiento o caudal: **cuánto trabajo hace un sistema por unidad de tiempo**. Se mide en peticiones por segundo (QPS o RPS) o en MB/s. Por ejemplo: el servicio de feed atiende 50 000 peticiones por segundo.
+
+Vuelve a la cajera. Cada caja atiende 30 clientes por hora porque cada cliente tarda 2 minutos (60 ÷ 2 = 30). Abrir más cajas multiplica el total, pero no acelera a nadie en la caja:
+
+<CashierFigure />
+
+Esto es exactamente lo que pasa cuando agregas servidores detrás de un load balancer: **más capacidad total, no respuestas más rápidas**. La única latencia que se ahorra el cliente es la de la fila, y esa fila es la protagonista de la siguiente sección.
+
+## La autopista: qué pasa al llegar al límite
+
+La latencia es cuánto tarda un carro en ir de A a B. El throughput es cuántos carros llegan a B por hora. Agregar carriles (servidores) sube el throughput sin que cada carro vaya más rápido. Pero si la autopista se satura, aparecen los trancones y **cada carro tarda mucho más**.
+
+En un sistema pasa igual: mientras hay holgura, la latencia casi no cambia con la carga. Cuando te acercas al límite de throughput, las peticiones empiezan a esperar en fila y **la latencia se dispara**. Mueve la carga y agrega servidores:
+
+<LoadLatencyCurve />
+
+<Callout type="reto" title="Retos">
+  1. Con 2 servidores, sube la carga de 0 a 1 000 pet/s. ¿Cuánto cambia la latencia? Ahora sube de 1 600 a 1 900. ¿Qué tramo es más peligroso?
+  2. Pon la carga en 1 900 pet/s y agrega un servidor. ¿Bajó la latencia? ¿Por qué, si dijimos que más servidores no hacen más rápida cada petición? (Pista: no aceleraste el trabajo, eliminaste la fila.)
+  3. Con la carga en 500 pet/s, pasa de 2 a 5 servidores. ¿Mejora algo? Esa es la diferencia entre tener un problema de latencia y uno de throughput.
+  4. Busca la carga en la que la latencia se duplica respecto al sistema vacío. ¿A qué porcentaje de uso ocurre? Por eso los equipos ponen alarmas mucho antes del 100 %.
+</Callout>
+
+Fíjate en que la curva tiene la misma forma con 1 o con 5 servidores: lo único que cambia es **dónde está la pared**. Agregar servidores mueve la pared a la derecha; para bajar la parte plana necesitas hacer más rápida cada petición.
+
+## Cómo se mejora cada una
+
+Como son problemas distintos, las herramientas también lo son:
+
+| | Bajar la latencia | Subir el throughput |
+| --- | --- | --- |
+| **Idea** | Que cada petición haga menos trabajo o viaje menos | Atender más peticiones al mismo tiempo |
+| **Herramientas** | Caché (no ir a la base de datos), CDN (servir desde cerca del usuario), índices en la base de datos, menos llamadas entre servicios | Escalar horizontalmente detrás de un load balancer, procesar en paralelo, agrupar en lotes, colas para absorber picos |
+| **Ejemplo** | El feed pasa de 400 ms a 80 ms porque se lee de Redis | El feed pasa de 5 000 a 50 000 pet/s con 10 servidores |
+
+<ArchitectureFigure />
+
+Algunas piezas ayudan a las dos: una caché baja la latencia de cada lectura **y** le quita carga a la base de datos, así que el sistema completo aguanta más.
+
+## El trade-off típico: lotes
+
+Agrupar en lotes sube el throughput pero empeora la latencia. Si esperas a juntar 100 mensajes antes de guardarlos, haces un solo viaje a la base de datos en lugar de 100, pero **el primer mensaje esperó a los otros 99**.
+
+En esta simulación llegan 20 mensajes por segundo y cada viaje a la base de datos cuesta 0,3 s, lleve 1 o 100 mensajes. Cambia el tamaño del lote:
+
+<BatchSim />
+
+<Callout type="reto" title="Retos">
+  1. Con lotes de **100**, mira el aviso "el primero espera". ¿Cuánto llega a esperar antes de que el lote salga? ¿Lo aceptarías en un chat? ¿Y en un sistema que guarda logs?
+  2. Cambia a lotes de **1**. No hay espera para llenar el lote, pero mira "Lotes en fila". ¿Por qué crece sin parar? Calcula cuántos mensajes por segundo puede guardar la base de datos con viajes de 0,3 s.
+  3. Prueba lotes de **10**. Compara "Del mensaje a la BD" con los otros dos tamaños. ¿Por qué el tamaño intermedio gana en este caso?
+</Callout>
+
+Por eso los sistemas que usan lotes (Kafka, las escrituras a bases de datos analíticas, el envío de métricas) casi siempre tienen **dos límites**: "envía cuando tengas N mensajes **o** cuando pasen X milisegundos", lo que ocurra primero. Así el throughput es alto con mucho tráfico y la espera está acotada con poco.
+
+## Percentiles: cómo se habla de latencia en serio
+
+El promedio engaña. Unas pocas peticiones muy lentas lo suben, y aun así no te dice nada de lo que sufren esas peticiones. Por eso se usan **percentiles**:
+
+- **p50 (la mediana):** la mitad de las peticiones tarda menos que esto.
+- **p99:** el 99 % tarda menos; el 1 % más lento tarda más.
+
+<PercentileFigure />
+
+El 1 % parece poco, pero si un usuario abre 100 páginas al día, **casi seguro le toca el p99** al menos una vez. Y si una página llama a 10 servicios y espera a todos, basta con que uno sea lento para que toda la página lo sea. Por eso un buen requisito dice "el feed carga en menos de 500 ms en el p99", no "en promedio".
+
+<Quiz
+  question="Tu API tiene p50 de 80 ms y p99 de 3 segundos. ¿Qué te dice eso?"
+  options={[
+    { text: "La API es rápida, porque la mayoría de peticiones tarda 80 ms", why: "Es rápida para la mitad, pero 1 de cada 100 peticiones tarda más de 3 s, y los usuarios frecuentes se las van a encontrar seguido." },
+    { text: "Casi todo va bien, pero un grupo pequeño de peticiones tiene un problema específico", correct: true, why: "Una diferencia tan grande entre p50 y p99 casi nunca es lentitud general. Sospecha de algo puntual: fallos de caché que van a la base de datos, consultas sin índice para ciertos usuarios, pausas del recolector de basura, timeouts con reintentos o un servidor enfermo." },
+    { text: "Hay que agregar servidores", why: "Si el sistema estuviera saturado, el p50 también subiría. Más servidores no arreglan unas pocas peticiones lentas por una causa concreta." },
+  ]}
+/>
+
+## Conversión de unidades de tiempo
+
+Los tiempos de sistemas van de nanosegundos (la CPU) a segundos (cruzar el mundo varias veces). Cada unidad es **1 000 veces más pequeña** que la anterior:
+
+| Unidad | Símbolo | Equivale a |
+| --- | --- | --- |
+| 1 segundo | s | 1 000 ms |
+| 1 milisegundo | ms | 1 000 µs (la milésima parte de un segundo) |
+| 1 microsegundo | µs | 1 000 ns (la millonésima parte de un segundo) |
+| 1 nanosegundo | ns | la milmillonésima parte de un segundo |
+
+1 s = 1 000 ms = 1 000 000 µs = 1 000 000 000 ns.
+
+<UnitStairsFigure />
+
+<Quiz
+  question="Leer de un SSD tarda unos 100 µs. ¿Cuántos milisegundos son?"
+  options={[
+    { text: "100 000 ms", why: "Ese sería el sentido contrario: al pasar a una unidad más grande el número se hace más pequeño." },
+    { text: "0,1 ms", correct: true, why: "Subes un escalón (de µs a ms), así que divides entre 1 000: 100 ÷ 1 000 = 0,1 ms." },
+    { text: "10 ms", why: "Revisa el factor: entre escalones siempre es 1 000, no 10." },
+  ]}
+/>
+
+## Números que conviene saber
+
+No hace falta memorizar valores exactos: lo que importa son los **órdenes de magnitud**, porque con ellos decides si algo cabe en tu presupuesto de latencia.
+
+| Operación | Tiempo | Cuántas caben en 1 segundo |
+| --- | --- | --- |
+| Leer de RAM | ~100 ns | ~10 millones |
+| Leer de SSD | ~100 µs (0,1 ms) | ~10 000 |
+| Ida y vuelta en el mismo centro de datos | ~0,5 ms | ~2 000 |
+| Ida y vuelta Colombia–Europa | ~150 ms | 6 o 7 |
+
+Los números son tan distintos que cuesta compararlos. Pásalos a escala humana:
+
+<HumanScaleFigure />
+
+Si leer de RAM tardara 1 segundo, leer del SSD tardaría unos 17 minutos y una petición a Europa más de 17 días. **Por eso existen la caché en memoria (Redis) y las CDN.**
+
+Y del lado del usuario: menos de **100 ms** se siente instantáneo; por encima de unos **300 ms** se nota la lentitud. Con 150 ms solo de ida y vuelta a Europa, ya ves por qué un servidor lejano no puede sentirse instantáneo.
+
+## Ejercicio
+
+Piénsalo con calma y escribe tu respuesta antes de abrir la de ejemplo.
+
+1. Un sistema de pagos y un sistema que procesa los logs de millones de servidores. ¿Cuál priorizas por latencia y cuál por throughput? ¿Por qué?
+2. Tu API tiene p50 de 80 ms y p99 de 3 segundos. ¿Qué te dice eso y qué sospecharías?
+3. Agregas 10 servidores más detrás del load balancer. ¿Mejora la latencia, el throughput o ambos?
+
+<Solution>
+  <SolutionPart n={1} title="Pagos contra logs" answer="Pagos: latencia. Logs: throughput">
+    En **pagos** hay una persona esperando frente a la pantalla, así que cada pago debe confirmarse rápido; el volumen suele ser moderado. En **logs** nadie espera cada línea: llegan millones por segundo y lo importante es no perder ninguna y procesarlas todas, aunque se vean con unos segundos de retraso. Por eso los logs se agrupan en lotes y pasan por colas, y en pagos no se te ocurriría esperar a juntar 100 antes de cobrar.
+  </SolutionPart>
+
+  <SolutionPart n={2} title="p50 de 80 ms y p99 de 3 s">
+    La mayoría de peticiones va bien, así que el sistema no está saturado (si lo estuviera, subiría también el p50). Hay un grupo pequeño con un problema propio. Sospecharía de: fallos de caché que van a la base de datos, una consulta sin índice para cierto tipo de usuario (por ejemplo, alguien con muchísimos seguidores), pausas del recolector de basura, timeouts seguidos de reintentos, o un servidor que funciona mal y recibe parte del tráfico. El siguiente paso es mirar trazas de esas peticiones lentas para ver qué tienen en común.
+  </SolutionPart>
+
+  <SolutionPart n={3} title="10 servidores más" answer="Sube el throughput; la latencia solo baja si había fila">
+    Sube el **throughput**, porque hay más capacidad total. La **latencia** de cada petición no baja si el sistema tenía holgura, porque cada servidor sigue haciendo el mismo trabajo. Solo mejora si el sistema estaba cerca del límite: ahí la latencia alta venía de esperar en fila, y más servidores eliminan esa fila (lo viste en la simulación de la autopista).
+  </SolutionPart>
+</Solution>
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo hablar de latencia y throughput en un diseño">
+  “Para el feed, el requisito de latencia es menos de 500 ms en el p99, y el de throughput unas 50 000 lecturas por segundo en el pico. Son problemas distintos: para el p99 pongo una caché en Redis y una CDN para las imágenes; para el throughput, servidores sin estado detrás de un load balancer, dimensionados para no pasar del 70 % de uso, porque cerca del límite la latencia se dispara. Las escrituras de analítica las agrupo en lotes, porque ahí importa el volumen y no la espera.”
+</Callout>
+
+## Conexión con AWS
+
+- **CloudWatch** mide la latencia en percentiles: en un ALB, la métrica `TargetResponseTime` se puede graficar en p50, p90 y p99, y las alarmas se ponen sobre el p99, no sobre el promedio.
+- **ElastiCache (Redis)** y **CloudFront** son las piezas que bajan la latencia: memoria en lugar de disco, y servidores cerca del usuario.
+- **Auto Scaling Groups** detrás de un **ALB** suben el throughput. Su política típica escala al 50 a 70 % de CPU, justo para no llegar a la pared de la curva.
+- **SQS** y **Kinesis Data Firehose** trabajan en lotes: Firehose junta registros hasta un tamaño **o** un tiempo máximo antes de escribirlos en S3, el mismo trade-off de la simulación.
+
+## Para leer
+
+[System Design Primer](https://github.com/donnemartin/system-design-primer) (30 a 40 min), secciones "Performance vs scalability", "Latency vs throughput" y "Latency numbers every programmer should know".
+
+**En resumen:** la latencia es lo que siente cada usuario y el throughput es lo que aguanta el sistema. Más servidores suben el throughput; caché, CDN e índices bajan la latencia. Cerca del límite las dos se cruzan, porque la fila convierte un problema de throughput en uno de latencia. Y la latencia siempre se mide en percentiles.
