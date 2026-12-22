@@ -568,3 +568,4 @@ export const Tres: React.FC = () => (
     <FinalPlano />
   </AbsoluteFill>
 );
+export { Glow, Steel, Rise, rise, lin, Person, Packets, Clock, V, During, Tag };
