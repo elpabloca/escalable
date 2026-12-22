@@ -120,18 +120,34 @@ function Bus({ f, broken }: { f: number; broken: boolean }) {
   return (
     <group>
       <RoundedBox args={[4.2, 1.5, 1.5]} radius={0.15} position={[0, 1.1, 0]}>
-        <meshStandardMaterial color="#1d2a4f" roughness={0.4} metalness={0.4} />
-        <Edges color={broken ? "#5a3a1a" : BLUE} />
+        <meshStandardMaterial color={BLUE} emissive={BLUE} emissiveIntensity={broken ? 0.12 : 0.38} roughness={0.35} metalness={0.1} toneMapped={false} />
+        <Edges color={broken ? ORANGE : "#c9d6ff"} />
       </RoundedBox>
+      {/* franja blanca y techo claro para que se lea como bus */}
+      <mesh position={[0, 0.72, 0.76]}>
+        <planeGeometry args={[4.0, 0.14]} />
+        <Glow color={INK} i={broken ? 0.1 : 0.6} />
+      </mesh>
+      <RoundedBox args={[4.0, 0.12, 1.3]} radius={0.05} position={[0, 1.9, 0]}>
+        <meshStandardMaterial color={INK} roughness={0.5} />
+      </RoundedBox>
+      <mesh position={[2.11, 0.62, 0.5]} rotation={[0, Math.PI / 2, 0]}>
+        <circleGeometry args={[0.13, 16]} />
+        <Glow color="#fff6c8" i={broken ? 0 : 1.6} />
+      </mesh>
+      <mesh position={[2.11, 0.62, -0.5]} rotation={[0, Math.PI / 2, 0]}>
+        <circleGeometry args={[0.13, 16]} />
+        <Glow color="#fff6c8" i={broken ? 0 : 1.6} />
+      </mesh>
       {[-1.5, -0.75, 0, 0.75].map((x, i) => (
         <mesh key={i} position={[x, 1.35, 0.76]}>
           <planeGeometry args={[0.6, 0.55]} />
-          <Glow color="#9fb8ff" i={win} />
+          <Glow color="#eaf0ff" i={win} />
         </mesh>
       ))}
       <mesh position={[2.11, 1.3, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[1.2, 0.7]} />
-        <Glow color="#9fb8ff" i={win} />
+        <Glow color="#eaf0ff" i={win} />
       </mesh>
       <Wheels xs={[-1.3, 1.3]} z={0.7} r={0.38} />
       {broken && (
@@ -240,6 +256,7 @@ function World() {
         <group position={[0, 0, ST.vert]}>
           <pointLight position={[-5, 6, 6]} color={BLUE} intensity={70} distance={30} />
           <pointLight position={[5, 6, 3]} color={ORANGE} intensity={busBroken ? 90 : 20} distance={30} />
+          <spotLight position={[4, 9, 9]} angle={0.6} penumbra={0.6} intensity={busBroken ? 60 : 160} distance={30} color="#ffffff" />
           <Rise k={rise(f, S.vert + 6)} h={2}>
             <group scale={busS}>
               <Bus f={f} broken={busBroken} />
