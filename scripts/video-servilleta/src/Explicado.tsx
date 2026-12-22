@@ -39,7 +39,7 @@ function poseVert(f: number): Pose {
 }
 function poseHori(f: number): Pose {
   const k = io(lin(f, S.hori, S.estado));
-  return { p: add(V([3, 13, 21], [-2.5, 12, 20], k), ST.hori), t: add([0, -0.8, 0.6], ST.hori) };
+  return { p: add(V([2.5, 10.5, 18], [-2, 10, 17], k), ST.hori), t: add([0, 0.0, -0.8], ST.hori) };
 }
 function poseEstado(f: number): Pose {
   const k = io(lin(f, S.estado, S.cap));
@@ -168,33 +168,50 @@ function Bus({ f, broken }: { f: number; broken: boolean }) {
     </group>
   );
 }
-/** Carro pequeño: largo en z (mira hacia la cámara). Base en y=0. */
+/** Carro pequeño visto de lado (largo en x), como el bus. Base en y=0. */
 function Car({ f, broken }: { f: number; broken: boolean }) {
+  const win = broken ? 0.06 : 0.9;
   return (
     <group>
-      <RoundedBox args={[0.95, 0.5, 1.6]} radius={0.12} position={[0, 0.45, 0]}>
-        <meshStandardMaterial color="#14322a" roughness={0.4} metalness={0.4} />
-        <Edges color={broken ? "#5a3a1a" : GREEN} />
+      <RoundedBox args={[2.0, 0.55, 1.0]} radius={0.14} position={[0, 0.55, 0]}>
+        <meshStandardMaterial color={GREEN} emissive={GREEN} emissiveIntensity={broken ? 0.1 : 0.4} roughness={0.35} metalness={0.1} toneMapped={false} />
+        <Edges color={broken ? ORANGE : "#c8f5e6"} />
       </RoundedBox>
-      <RoundedBox args={[0.85, 0.42, 0.85]} radius={0.1} position={[0, 0.88, -0.1]}>
-        <Glow color={broken ? "#2a2f3a" : "#8ff0cf"} i={broken ? 0.05 : 0.5} />
+      <RoundedBox args={[1.1, 0.5, 0.9]} radius={0.12} position={[-0.1, 1.05, 0]}>
+        <meshStandardMaterial color={INK} roughness={0.5} />
       </RoundedBox>
-      {[-0.5, 0.5].flatMap((z) =>
-        [-0.48, 0.48].map((x) => (
-          <mesh key={`${x}${z}`} position={[x, 0.22, z]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.22, 0.22, 0.14, 16]} />
+      {[-0.36, 0.18].map((x, k) => (
+        <mesh key={k} position={[x, 1.06, 0.46]}>
+          <planeGeometry args={[0.44, 0.32]} />
+          <Glow color="#0f2a40" i={win * 0.2} />
+        </mesh>
+      ))}
+      <mesh position={[1.01, 0.6, 0.3]} rotation={[0, Math.PI / 2, 0]}>
+        <circleGeometry args={[0.09, 12]} />
+        <Glow color="#fff6c8" i={broken ? 0 : 1.6} />
+      </mesh>
+      {[-0.62, 0.62].flatMap((x) =>
+        [0.5, -0.5].map((z) => (
+          <mesh key={`${x}${z}`} position={[x, 0.27, z]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.27, 0.27, 0.16, 20]} />
             <meshStandardMaterial color="#0d0f14" roughness={0.8} />
           </mesh>
         )),
       )}
-      {broken && <Hazard f={f} pos={[0, 1.25, 0.1]} />}
+      {broken && (
+        <>
+          <Hazard f={f} pos={[1.02, 0.7, -0.3]} />
+          <Hazard f={f} pos={[-0.1, 1.42, 0]} />
+        </>
+      )}
     </group>
   );
 }
 
 // ---------- mundo ----------
-const CARS_X = [-3.3, -1.1, 1.1, 3.3];
-const LB: P3 = [0, 0.7, 3.2];
+// flota en dos filas: así cada carro se ve de lado y se reconoce
+const CARS: [number, number][] = [[-1.6, -0.9], [1.6, -0.9], [-1.6, -3.7], [1.6, -3.7]];
+const LB: P3 = [0, 0.7, 2.4];
 const BROKEN_CAR = S.horiB + 10;
 const BUS_BREAK = S.vertB + 40;
 
@@ -285,8 +302,9 @@ function World() {
         <group position={[0, 0, ST.hori]}>
           <pointLight position={[-6, 6, 6]} color={BLUE} intensity={70} distance={30} />
           <pointLight position={[5, 6, 2]} color={GREEN} intensity={50} distance={30} />
+          <spotLight position={[3, 9, 8]} angle={0.7} penumbra={0.6} intensity={140} distance={30} color="#ffffff" />
           {[-1.6, 0, 1.6].map((x, i) => (
-            <group key={i} position={[x, 0, 7]}>
+            <group key={i} position={[x, 0, 5.6]} scale={0.75}>
               <Person k={rise(f, S.hori + 4 + i * 3)} />
             </group>
           ))}
@@ -301,21 +319,19 @@ function World() {
               <Glow color={GREEN} i={1} />
             </mesh>
           </Rise>
-          {CARS_X.map((x, i) => (
-            <group key={i} position={[x, 0, -1.4]}>
+          {CARS.map(([x, z], i) => (
+            <group key={i} position={[x, 0, z]}>
               <Rise k={rise(f, S.hori + 24 + i * 6)} h={1.5}>
-                <group scale={1.25}>
-                  <Car f={f} broken={i === 1 && f >= BROKEN_CAR} />
-                </group>
+                <Car f={f} broken={i === 1 && f >= BROKEN_CAR} />
               </Rise>
             </group>
           ))}
           {[-1.6, 0, 1.6].map((x, i) => (
-            <Packets key={i} f={f} from={S.hori + 34 + i * 4} a={[x, 1.3, 6.6]} b={[0, 1, 3.6]} n={1} dur={30} />
+            <Packets key={i} f={f} from={S.hori + 34 + i * 4} a={[x, 1.0, 5.2]} b={[0, 1, 2.9]} n={1} dur={30} />
           ))}
-          {CARS_X.map((x, i) =>
+          {CARS.map(([x, z], i) =>
             i === 1 && f >= BROKEN_CAR ? null : (
-              <Packets key={i} f={f} from={S.hori + 50 + i * 6} a={[0, 1, 2.4]} b={[x, 1.2, -0.8]} n={1} dur={f >= BROKEN_CAR ? 24 : 32} />
+              <Packets key={i} f={f} from={S.hori + 50 + i * 6} a={[0, 1, 2.2]} b={[x, 1.4, z + 0.2]} n={1} dur={f >= BROKEN_CAR ? 24 : 32} />
             ),
           )}
         </group>
