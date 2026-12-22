@@ -35,7 +35,7 @@ Son dos medidas distintas que se confunden mucho:
 - **Latencia:** cuánto tarda **una** petición de principio a fin. Se mide en ms, idealmente como percentiles (p50, p99).
 - **Throughput:** cuántas peticiones atiende el sistema **por segundo**.
 
-Los viste a fondo, con simulaciones, en la [lección anterior](/diseno-sistemas/latencia-y-throughput). Aquí va el repaso corto.
+Los viste a fondo, con simulaciones, en la lección [Latencia y throughput](/diseno-sistemas/latencia-y-throughput). Aquí va el repaso corto.
 
 <Callout type="idea" title="Analogía: una autopista">
   La latencia es cuánto tarda un carro en recorrerla. El throughput es cuántos carros pasan por hora. Agregar carriles sube el throughput, pero no hace que cada carro llegue antes. Subir el límite de velocidad baja la latencia.
@@ -53,7 +53,7 @@ Para razonar sobre latencia necesitas una intuición de qué es rápido y qué e
 
 ## Escalar: vertical u horizontal
 
-Cuando un servidor no da abasto hay dos caminos. Recórrelos paso a paso:
+Cuando un servidor no da abasto hay dos caminos. Los viste a fondo en la lección [Escalado vertical y horizontal, y CAP](/diseno-sistemas/escalado-y-cap); aquí va el repaso. Recórrelos paso a paso:
 
 <ScaleStory />
 
@@ -93,7 +93,7 @@ El teorema CAP dice que durante una partición (P) no puedes tener las dos. Como
   ]}
 />
 
-Esto lo verás a fondo en la lección de sistemas distribuidos, con PACELC y los modelos de consistencia.
+Tienes la versión con simulación en la lección [Escalado vertical y horizontal, y CAP](/diseno-sistemas/escalado-y-cap), y lo verás a fondo en la lección de sistemas distribuidos, con PACELC y los modelos de consistencia.
 
 ## Estimaciones back-of-the-envelope
 

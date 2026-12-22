@@ -6,46 +6,7 @@
 
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-
-export const C = { request: "#3b82f6", heavy: "#f59e0b", reply: "#22c55e", error: "#ef4444" };
-
-export function Figure({ caption, children }: { caption?: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <figure className="not-prose my-10 rounded-3xl border border-line bg-panel p-5 sm:p-7">
-      {children}
-      {caption && <figcaption className="mt-4 text-sm leading-6 text-muted">{caption}</figcaption>}
-    </figure>
-  );
-}
-
-/** Persona sencilla: cabeza y hombros. */
-function Person({ x, y, s = 1, fill = "var(--iso-person)" }: { x: number; y: number; s?: number; fill?: string }) {
-  return (
-    <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <circle cx={0} cy={-7} r={4.5} fill={fill} />
-      <path d="M-7 6c0-8 14-8 14 0Z" fill={fill} />
-    </g>
-  );
-}
-
-function Server({ x, y, w = 56, h = 64, label }: { x: number; y: number; w?: number; h?: number; label?: string }) {
-  return (
-    <g>
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={8} fill="var(--panel)" stroke="var(--ink)" strokeOpacity={0.6} strokeWidth={1.5} />
-      {[0, 1, 2].map((i) => (
-        <g key={i}>
-          <rect x={x - w / 2 + 7} y={y - h / 2 + 8 + i * 18} width={w - 14} height={12} rx={3} fill="var(--line)" />
-          <circle cx={x + w / 2 - 13} cy={y - h / 2 + 14 + i * 18} r={2} fill={C.reply} />
-        </g>
-      ))}
-      {label && (
-        <text x={x} y={y + h / 2 + 16} textAnchor="middle" fontSize={12} fill="var(--muted)">
-          {label}
-        </text>
-      )}
-    </g>
-  );
-}
+import { C, Figure, Node, Person, Server } from "./shared";
 
 /* ------------------------------------------------------------------ */
 /* Dibujo 1: la ida y vuelta de una petición                           */
@@ -215,32 +176,6 @@ export function CashierFigure() {
 
 const LAT = "#0f9f6e"; // verde: baja la latencia
 const THR = "#2f5bff"; // azul: sube el throughput
-
-function Node({ x, y, w, h = 40, title, sub, tone }: { x: number; y: number; w: number; h?: number; title: string; sub?: string; tone?: string }) {
-  return (
-    <g>
-      <rect
-        x={x - w / 2}
-        y={y - h / 2}
-        width={w}
-        height={h}
-        rx={10}
-        fill={tone ? `color-mix(in oklab, ${tone} 12%, var(--panel))` : "var(--panel)"}
-        stroke={tone ?? "var(--ink)"}
-        strokeOpacity={tone ? 1 : 0.45}
-        strokeWidth={tone ? 2 : 1.5}
-      />
-      <text x={x} y={sub ? y - 3 : y + 5} textAnchor="middle" fontSize={14} fontWeight={600} fill="var(--ink)">
-        {title}
-      </text>
-      {sub && (
-        <text x={x} y={y + 13} textAnchor="middle" fontSize={11.5} fill="var(--muted)">
-          {sub}
-        </text>
-      )}
-    </g>
-  );
-}
 
 function Arrow({ d, dashed }: { d: string; dashed?: boolean }) {
   return <path d={d} fill="none" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray={dashed ? "4 4" : undefined} markerEnd="url(#arch-arrow)" />;
