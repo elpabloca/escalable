@@ -624,3 +624,4 @@ export const Explicado: React.FC = () => (
     <FinalPlano />
   </AbsoluteFill>
 );
+export { Bus, Car };
