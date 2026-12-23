@@ -1,6 +1,7 @@
 // Lección 3, versión "mejor explicada": una idea por escena, primero la analogía
 // cotidiana (un bus más grande vs. una flota de carros con despachador) y después
-// el término técnico. Más lento (52 s), con pasos numerados y un resumen al final.
+// el término técnico, con pasos numerados y un resumen al final. El ritmo sale de
+// una regla de lectura (ver "ritmo de lectura"), no de tiempos puestos a ojo.
 import React from "react";
 import { AbsoluteFill, Easing, interpolate, Sequence, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -10,8 +11,9 @@ import * as THREE from "three";
 import { Type, Latencia } from "./Latencia";
 import { Glow, Steel, Rise, rise, lin, Person, Packets, V, During, Tag } from "./Tres";
 import { Rack, Phone, Tube, Db, CartCube } from "./Escalado";
+import GUION from "./explicado-guion.json";
 
-export const DURATION_X = 1560;
+
 const W = 1080, H = 1920, FOV = 50;
 const BG = "#070a12";
 const INK = "#e8ecf4";
@@ -22,7 +24,37 @@ const GREEN = "#12b886";
 const C = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const io = Easing.inOut(Easing.cubic);
 
-const S = { hook: 0, vert: 120, vertB: 270, hori: 390, horiB: 540, estado: 690, estadoB: 830, cap: 960, cap2: 1080, recap: 1290, end: 1440 };
+
+// ---------- ritmo de lectura ----------
+// Cada frase se queda sola en pantalla el tiempo de leerla antes de que aparezca la
+// siguiente: 15 caracteres por segundo (un poco más lento que el estándar de
+// subtítulos, 17, por ser un tema técnico), con un mínimo de 1,3 s. Las animaciones 3D
+// se disparan con la frase que las explica. tiempos.py usa la misma regla para la música.
+const CPS = 15;
+const readF = (t: string) => Math.round(Math.max(1.3, 0.4 + [...t].length / CPS) * 30);
+type Beat = number | string | [string, string];
+const S: Record<string, number> = {};
+const T: Record<string, number> = {};
+const TXT: Record<string, string> = {};
+{
+  let t = 0;
+  for (const [name, beats] of GUION.escenas as [string, Beat[]][]) {
+    S[name] = t;
+    let u = t + 12;
+    for (const b of beats) {
+      if (typeof b === "number") u += b;
+      else if (typeof b === "string") S[b] = u;
+      else {
+        T[b[0]] = u;
+        TXT[b[0]] = b[1];
+        u += readF(b[1]);
+      }
+    }
+    t = u + 15;
+  }
+  S.dur = t;
+}
+export const DURATION_X = S.dur;
 const ST = { hook: 0, vert: -70, hori: -140, estado: -210, cap: -280, recap: -350 };
 type P3 = [number, number, number];
 type Pose = { p: P3; t: P3 };
@@ -212,14 +244,14 @@ function Car({ f, broken }: { f: number; broken: boolean }) {
 // flota en dos filas: así cada carro se ve de lado y se reconoce
 const CARS: [number, number][] = [[-1.6, -0.9], [1.6, -0.9], [-1.6, -3.7], [1.6, -3.7]];
 const LB: P3 = [0, 0.7, 2.4];
-const BROKEN_CAR = S.horiB + 10;
-const BUS_BREAK = S.vertB + 40;
+const BROKEN_CAR = T.z7;
+const BUS_BREAK = T.v8;
 
 function World() {
   const f = useCurrentFrame();
   const near = (z: number) => Math.abs(camPose(f).t[2] - z) < 90;
   const cpu = interpolate(f, [8, 70], [0.25, 1], { ...C, easing: Easing.in(Easing.quad) });
-  const g = io(lin(f, S.vert + 40, S.vert + 100));
+  const g = io(lin(f, T.v2 + 6, T.v2 + 60));
   const busS = 0.7 + 0.75 * g;
   const busBroken = f >= BUS_BREAK;
   return (
@@ -280,8 +312,8 @@ function World() {
             </group>
           </Rise>
           {/* techo: no existe un bus infinito */}
-          {f >= S.vertB + 4 && (
-            <mesh position={[0, 3.0, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={Math.min(1, rise(f, S.vertB + 4, 14))}>
+          {f >= T.v7 && (
+            <mesh position={[0, 3.0, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={Math.min(1, rise(f, T.v7, 14))}>
               <planeGeometry args={[8, 4]} />
               <meshBasicMaterial color={ORANGE} transparent opacity={0.16} side={THREE.DoubleSide} toneMapped={false} />
               <Edges color={ORANGE} />
@@ -308,7 +340,7 @@ function World() {
               <Person k={rise(f, S.hori + 4 + i * 3)} />
             </group>
           ))}
-          <Rise k={rise(f, S.hori + 14)} h={1.5} position={[LB[0], 0, LB[2]]}>
+          <Rise k={rise(f, T.z3)} h={1.5} position={[LB[0], 0, LB[2]]}>
             <mesh position={[0, 0.45, 0]}>
               <cylinderGeometry args={[1.25, 1.35, 0.9, 6]} />
               <Steel />
@@ -321,17 +353,17 @@ function World() {
           </Rise>
           {CARS.map(([x, z], i) => (
             <group key={i} position={[x, 0, z]}>
-              <Rise k={rise(f, S.hori + 24 + i * 6)} h={1.5}>
+              <Rise k={rise(f, T.z2 + i * 6)} h={1.5}>
                 <Car f={f} broken={i === 1 && f >= BROKEN_CAR} />
               </Rise>
             </group>
           ))}
           {[-1.6, 0, 1.6].map((x, i) => (
-            <Packets key={i} f={f} from={S.hori + 34 + i * 4} a={[x, 1.0, 5.2]} b={[0, 1, 2.9]} n={1} dur={30} />
+            <Packets key={i} f={f} from={T.z3 + 10 + i * 4} a={[x, 1.0, 5.2]} b={[0, 1, 2.9]} n={1} dur={30} />
           ))}
           {CARS.map(([x, z], i) =>
             i === 1 && f >= BROKEN_CAR ? null : (
-              <Packets key={i} f={f} from={S.hori + 50 + i * 6} a={[0, 1, 2.2]} b={[x, 1.4, z + 0.2]} n={1} dur={f >= BROKEN_CAR ? 24 : 32} />
+              <Packets key={i} f={f} from={T.z3 + 26 + i * 6} a={[0, 1, 2.2]} b={[x, 1.4, z + 0.2]} n={1} dur={f >= BROKEN_CAR ? 24 : 32} />
             ),
           )}
         </group>
@@ -341,7 +373,7 @@ function World() {
       {near(ST.estado) && (
         <group position={[0, 0, ST.estado]}>
           <pointLight position={[-5, 6, 6]} color={BLUE} intensity={60} distance={30} />
-          <pointLight position={[3, 5, -3]} color={GREEN} intensity={f >= S.estadoB ? 70 : 0} distance={25} />
+          <pointLight position={[3, 5, -3]} color={GREEN} intensity={f >= T.e7 ? 70 : 0} distance={25} />
           <group position={[0, 0, 4.2]}>
             <Person k={rise(f, S.estado + 4)} />
           </group>
@@ -352,27 +384,27 @@ function World() {
               </Rise>
             </group>
           ))}
-          {f >= S.estado + 24 && f < S.estado + 52 && <Packets f={f} from={S.estado + 24} a={[0, 1.4, 3.8]} b={[-2.4, 1.8, 0.2]} n={1} dur={28} />}
-          {f >= S.estado + 80 && f < S.estado + 108 && <Packets f={f} from={S.estado + 80} a={[0, 1.4, 3.8]} b={[2.4, 1.8, 0.2]} n={1} dur={28} />}
+          {f >= T.e3 && f < T.e3 + 28 && <Packets f={f} from={T.e3} a={[0, 1.4, 3.8]} b={[-2.4, 1.8, 0.2]} n={1} dur={28} />}
+          {f >= T.e5 && f < T.e5 + 28 && <Packets f={f} from={T.e5} a={[0, 1.4, 3.8]} b={[2.4, 1.8, 0.2]} n={1} dur={28} />}
           {(() => {
-            const m = io(lin(f, S.estadoB + 14, S.estadoB + 38));
+            const m = io(lin(f, T.e8, T.e8 + 24));
             const p = V([-2.4, 3.6, -0.6], [0, 3.1, -4.6], m);
             p[1] += Math.sin(Math.PI * m) * 1.2;
             return (
               <group position={p}>
-                <CartCube k={rise(f, S.estado + 50, 12)} />
+                <CartCube k={rise(f, T.e4, 12)} />
               </group>
             );
           })()}
           <group position={[2.4, 3.6, -0.6]}>
-            {f < S.estadoB + 62 ? <CartCube k={rise(f, S.estado + 106, 10)} empty /> : <CartCube k={rise(f, S.estadoB + 62, 10)} />}
+            {f < T.e9 ? <CartCube k={rise(f, T.e6, 10)} empty /> : <CartCube k={rise(f, T.e9, 10)} />}
           </group>
           <group position={[0, 0, -4.6]}>
-            <Db k={rise(f, S.estadoB + 2)} />
+            <Db k={rise(f, T.e7)} />
           </group>
-          <Tube a={[-2.4, 1.6, -1.2]} b={[-0.8, 1.2, -4.0]} color={GREEN} k={lin(f, S.estadoB + 20, S.estadoB + 32)} r={0.06} />
-          <Tube a={[2.4, 1.6, -1.2]} b={[0.8, 1.2, -4.0]} color={GREEN} k={lin(f, S.estadoB + 26, S.estadoB + 38)} r={0.06} />
-          {f >= S.estadoB + 44 && <Packets f={f} from={S.estadoB + 44} a={[0.8, 1.2, -4.0]} b={[2.4, 1.6, -1.2]} n={1} dur={18} color={GREEN} />}
+          <Tube a={[-2.4, 1.6, -1.2]} b={[-0.8, 1.2, -4.0]} color={GREEN} k={lin(f, T.e8 + 4, T.e8 + 16)} r={0.06} />
+          <Tube a={[2.4, 1.6, -1.2]} b={[0.8, 1.2, -4.0]} color={GREEN} k={lin(f, T.e8 + 10, T.e8 + 22)} r={0.06} />
+          {f >= T.e8 + 26 && <Packets f={f} from={T.e8 + 26} a={[0.8, 1.2, -4.0]} b={[2.4, 1.6, -1.2]} n={1} dur={18} color={GREEN} />}
         </group>
       )}
 
@@ -380,28 +412,28 @@ function World() {
       {near(ST.cap) && (
         <group position={[0, 0, ST.cap]}>
           <pointLight position={[-5, 7, 6]} color={BLUE} intensity={60} distance={30} />
-          <pointLight position={[5, 4, 6]} color={ORANGE} intensity={f >= S.cap2 ? 70 : 20} distance={30} />
+          <pointLight position={[5, 4, 6]} color={ORANGE} intensity={f >= T.c5 ? 70 : 20} distance={30} />
           {[-2.8, 2.8].map((x, i) => (
             <group key={i} position={[x, 0, 0]}>
-              <Db k={rise(f, S.cap + 6 + i * 6)} color={BLUE} />
+              <Db k={rise(f, T.c2 + i * 6)} color={BLUE} />
             </group>
           ))}
           {/* persona que retira en la copia 1, y otra que pregunta en la copia 2 */}
           <group position={[-1.5, 0, 3.4]} scale={0.8}>
-            <Person k={rise(f, S.cap2 + 22)} />
+            <Person k={rise(f, T.c6)} />
           </group>
           <group position={[1.5, 0, 3.4]} scale={0.8}>
-            <Person k={rise(f, S.cap2 + 56)} />
+            <Person k={rise(f, T.c7)} />
           </group>
           {(() => {
-            const k = lin(f, S.cap + 16, S.cap + 32);
-            const cut = io(lin(f, S.cap2 + 4, S.cap2 + 16));
+            const k = lin(f, T.c3, T.c3 + 16);
+            const cut = io(lin(f, T.c5, T.c5 + 12));
             const gap = 0.9 * cut;
             return (
               <>
                 <Tube a={[-1.8, 1.0, 0]} b={[-gap, 1.0 - cut * 0.35, 0]} color={cut > 0 ? ORANGE : GREEN} k={k} r={0.07} />
                 <Tube a={[1.8, 1.0, 0]} b={[gap, 1.0 - cut * 0.35, 0]} color={cut > 0 ? ORANGE : GREEN} k={k} r={0.07} />
-                {!cut && k >= 1 && <Packets f={f} from={S.cap + 32} a={[-1.8, 1.0, 0]} b={[1.8, 1.0, 0]} n={2} dur={20} color={GREEN} />}
+                {!cut && k >= 1 && <Packets f={f} from={T.c3 + 16} a={[-1.8, 1.0, 0]} b={[1.8, 1.0, 0]} n={2} dur={20} color={GREEN} />}
                 {cut > 0 && cut < 1 && (
                   <mesh position={[0, 1.0, 0]} scale={0.5 * Math.sin(Math.PI * cut)}>
                     <sphereGeometry args={[1, 16, 16]} />
@@ -411,8 +443,8 @@ function World() {
               </>
             );
           })()}
-          {f >= S.cap2 + 30 && f < S.cap2 + 56 && <Packets f={f} from={S.cap2 + 30} a={[-1.5, 1.2, 3.1]} b={[-2.6, 1.8, 0.9]} n={1} dur={26} color={ORANGE} />}
-          {f >= S.cap2 + 66 && f < S.cap2 + 92 && <Packets f={f} from={S.cap2 + 66} a={[1.5, 1.2, 3.1]} b={[2.6, 1.8, 0.9]} n={1} dur={26} />}
+          {f >= T.c6 + 10 && f < T.c6 + 36 && <Packets f={f} from={T.c6 + 10} a={[-1.5, 1.2, 3.1]} b={[-2.6, 1.8, 0.9]} n={1} dur={26} color={ORANGE} />}
+          {f >= T.c7 + 10 && f < T.c7 + 36 && <Packets f={f} from={T.c7 + 10} a={[1.5, 1.2, 3.1]} b={[2.6, 1.8, 0.9]} n={1} dur={26} />}
         </group>
       )}
     </>
@@ -420,6 +452,11 @@ function World() {
 }
 
 // ---------- texto ----------
+/** Una frase del guion: aparece en su tiempo de lectura (T) con el texto del guion. */
+function L({ id, y, size = 46, color = INK, weight = 900, stretch = 100, mono = false }: { id: string; y: number; size?: number; color?: string; weight?: number; stretch?: number; mono?: boolean }) {
+  return <Type text={TXT[id]} x={540} y={y} size={size} color={color} from={T[id]} cps={70} weight={weight} stretch={stretch} mono={mono} />;
+}
+
 function Overlay() {
   const f = useCurrentFrame();
   const cpuP = project(f, 1.45, 3.6, ST.hook);
@@ -431,15 +468,8 @@ function Overlay() {
   const d1 = project(f, -2.8, 2.5, ST.cap), d2 = project(f, 2.8, 2.5, ST.cap);
   const d1b = project(f, -2.8, -0.2, ST.cap), d2b = project(f, 2.8, -0.2, ST.cap);
   const cutP = project(f, 0, 1.6, ST.cap);
-  const v = S.vert, vb = S.vertB, z = S.hori, zb = S.horiB, e = S.estado, eb = S.estadoB, c = S.cap, c2 = S.cap2, r = S.recap;
-  const saldo1 = f >= c2 + 54 ? "$50" : "$100";
-  // tarjetas del resumen
-  const recap: [string, string, string][] = [
-    ["VERTICAL", "una máquina más grande", BLUE],
-    ["HORIZONTAL", "más máquinas + load balancer", GREEN],
-    ["STATELESS", "los datos del usuario van afuera", ORANGE],
-    ["CAP", "si la red falla: dato exacto o respuesta", INK],
-  ];
+  const withdrawn = f >= T.c6 + 36;
+  const recap: [string, string, string][] = [["r1a", "r1b", BLUE], ["r2a", "r2b", GREEN], ["r3a", "r3b", ORANGE], ["r4a", "r4b", INK]];
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ position: "absolute", inset: 0 }}>
       <defs>
@@ -461,108 +491,108 @@ function Overlay() {
       <rect y={H - 640} width={W} height={640} fill="url(#xBot)" />
 
       {/* GANCHO */}
-      <During a={0} b={v - 4}>
-        <Type text="Tu app se llenó de usuarios" x={540} y={320} size={64} color={BLUE} from={2} cps={50} weight={900} />
-        <Type text="y el servidor ya no da más" x={540} y={410} size={64} from={16} cps={50} />
+      <During a={0} b={S.vert - 4}>
+        <L id="h1" y={320} size={64} color={BLUE} />
+        <L id="h2" y={410} size={64} />
         <Tag p={{ x: cpuP.x + 40, y: cpuP.y - 10 }} text={f >= 66 ? "CPU 100 %" : "CPU"} color={f >= 56 ? ORANGE : GREEN} from={12} size={42} />
-        <Type text="tienes 2 salidas" x={540} y={1600} size={74} color={GREEN} from={70} cps={40} weight={900} />
+        <L id="h3" y={1600} size={74} color={GREEN} />
       </During>
 
       {/* VERTICAL */}
-      <During a={v} b={z}>
-        <Type text="salida 1" x={540} y={300} size={50} color={MUTED} from={v + 4} cps={50} weight={700} stretch={100} />
-        <Type text="cambiar el carro por un BUS" x={540} y={390} size={66} color={BLUE} from={v + 12} cps={40} weight={900} />
-        {f >= vb && <Tag p={{ x: roof.x, y: roof.y - 16 }} text="tope" color={ORANGE} from={vb + 12} size={40} />}
+      <During a={S.vert} b={S.hori}>
+        <L id="v1" y={300} size={50} color={MUTED} weight={700} />
+        <L id="v2" y={390} size={66} color={BLUE} />
+        {f >= T.v7 && <Tag p={{ x: roof.x, y: roof.y - 16 }} text="tope" color={ORANGE} from={T.v7 + 6} size={40} />}
       </During>
-      <During a={v} b={vb}>
-        <Type text="en tecnología se llama" x={540} y={1530} size={44} color={MUTED} from={v + 104} cps={60} weight={700} stretch={100} />
-        <Type text="ESCALADO VERTICAL" x={540} y={1620} size={74} color={BLUE} from={v + 112} cps={40} weight={900} />
-        <Type text="más CPU y RAM a la MISMA máquina" x={540} y={1700} size={44} from={v + 124} cps={60} weight={700} stretch={100} />
+      <During a={S.vB_A} b={S.vB_B}>
+        <L id="v3" y={1530} size={44} color={MUTED} weight={700} />
+        <L id="v4" y={1620} size={74} color={BLUE} stretch={110} />
+        <L id="v5" y={1700} size={44} weight={700} />
       </During>
-      <During a={vb} b={z}>
-        <Type text="✓ es lo más fácil" x={540} y={1500} size={52} color={GREEN} from={vb + 2} cps={50} weight={900} />
-        <Type text="✗ hay un tope: no existe un bus infinito" x={540} y={1590} size={44} color={ORANGE} from={vb + 16} cps={60} weight={800} stretch={100} />
-        <Type text="✗ si el bus se vara, nadie llega" x={540} y={1670} size={48} color={ORANGE} from={vb + 44} cps={60} weight={900} />
-        <Type text="(“único punto de falla”)" x={540} y={1740} size={40} color={MUTED} from={vb + 60} cps={60} weight={700} stretch={100} />
+      <During a={S.vB_B} b={S.hori}>
+        <L id="v6" y={1500} size={52} color={GREEN} />
+        <L id="v7" y={1590} size={44} color={ORANGE} weight={800} />
+        <L id="v8" y={1670} size={48} color={ORANGE} />
+        <L id="v9" y={1740} size={40} color={MUTED} weight={700} />
       </During>
 
       {/* HORIZONTAL */}
-      <During a={z} b={e}>
-        <Type text="salida 2" x={540} y={300} size={50} color={MUTED} from={z + 4} cps={50} weight={700} stretch={100} />
-        <Type text="una FLOTA de carros" x={540} y={390} size={70} color={GREEN} from={z + 12} cps={40} weight={900} />
-        <Tag p={{ x: lb.x + 240, y: lb.y - 40 }} text="despachador" color={GREEN} from={z + 30} size={38} />
+      <During a={S.hori} b={S.estado}>
+        <L id="z1" y={300} size={50} color={MUTED} weight={700} />
+        <L id="z2" y={390} size={70} color={GREEN} stretch={110} />
+        <Tag p={{ x: lb.x + 240, y: lb.y - 40 }} text="despachador" color={GREEN} from={T.z3 + 4} size={38} />
       </During>
-      <During a={z} b={zb}>
-        <Type text="y un despachador que reparte los viajes" x={540} y={1470} size={42} from={z + 30} cps={60} weight={700} stretch={100} />
-        <Type text="en tecnología:" x={540} y={1560} size={44} color={MUTED} from={z + 84} cps={60} weight={700} stretch={100} />
-        <Type text="ESCALADO HORIZONTAL" x={540} y={1645} size={72} color={GREEN} from={z + 92} cps={40} weight={900} />
-        <Type text="el despachador = load balancer" x={540} y={1725} size={46} from={z + 108} cps={60} weight={800} stretch={100} />
+      <During a={S.zB_A} b={S.zB_B}>
+        <L id="z3" y={1470} size={42} weight={700} />
+        <L id="z4" y={1560} size={44} color={MUTED} weight={700} />
+        <L id="z5" y={1645} size={72} color={GREEN} stretch={110} />
+        <L id="z6" y={1725} size={46} weight={800} />
       </During>
-      <During a={zb} b={e}>
-        <Type text="✓ si un carro se vara, los otros siguen" x={540} y={1520} size={46} color={GREEN} from={zb + 14} cps={60} weight={900} />
-        <Type text="✓ ¿más gente? sumas más carros" x={540} y={1605} size={46} color={GREEN} from={zb + 44} cps={60} weight={900} />
-        <Type text="✗ más piezas que coordinar" x={540} y={1690} size={46} color={ORANGE} from={zb + 76} cps={60} weight={900} />
+      <During a={S.zB_B} b={S.estado}>
+        <L id="z7" y={1520} size={46} color={GREEN} />
+        <L id="z8" y={1605} size={46} color={GREEN} />
+        <L id="z9" y={1690} size={46} color={ORANGE} />
       </During>
 
       {/* ESTADO */}
-      <During a={e} b={c}>
-        <Type text="pero hay una trampa:" x={540} y={300} size={54} color={MUTED} from={e + 4} cps={50} weight={700} stretch={100} />
-        <Type text="¿dónde queda tu carrito?" x={540} y={395} size={70} color={ORANGE} from={e + 14} cps={40} weight={900} />
-        <Tag p={s1} text="servidor 1" color={INK} from={e + 18} size={34} />
-        <Tag p={s2} text="servidor 2" color={INK} from={e + 22} size={34} />
-        {f < eb + 14 && <Tag p={{ x: s1.x, y: s1.y - 95 }} text="carrito" color={ORANGE} from={e + 52} size={36} />}
-        {f < eb + 62 && <Tag p={{ x: s2.x, y: s2.y - 95 }} text="¡vacío!" color={MUTED} from={e + 108} size={36} />}
-        {f >= eb && <Tag p={{ x: redis.x, y: redis.y + 60 }} text="Redis (compartido)" color={GREEN} from={eb + 8} size={38} />}
+      <During a={S.estado} b={S.cap}>
+        <L id="e1" y={300} size={54} color={MUTED} weight={700} />
+        <L id="e2" y={395} size={70} color={ORANGE} />
+        <Tag p={s1} text="servidor 1" color={INK} from={S.estado + 18} size={34} />
+        <Tag p={s2} text="servidor 2" color={INK} from={S.estado + 22} size={34} />
+        {f < T.e8 && <Tag p={{ x: s1.x, y: s1.y - 95 }} text="carrito" color={ORANGE} from={T.e4 + 6} size={36} />}
+        {f < T.e9 && <Tag p={{ x: s2.x, y: s2.y - 95 }} text="¡vacío!" color={MUTED} from={T.e6 + 4} size={36} />}
+        {f >= T.e7 && <Tag p={{ x: redis.x, y: redis.y + 60 }} text="Redis (compartido)" color={GREEN} from={T.e7 + 8} size={38} />}
       </During>
-      <During a={e} b={eb}>
-        <Type text="1. agregas un producto:" x={540} y={1530} size={44} color={MUTED} from={e + 24} cps={60} weight={700} stretch={100} />
-        <Type text="se guarda en el servidor 1" x={540} y={1595} size={48} from={e + 34} cps={60} weight={900} />
-        <Type text="2. tu siguiente clic cae en el 2:" x={540} y={1680} size={44} color={MUTED} from={e + 80} cps={60} weight={700} stretch={100} />
-        <Type text="el carrito sale vacío" x={540} y={1745} size={52} color={ORANGE} from={e + 96} cps={50} weight={900} />
+      <During a={S.eB_A} b={S.eB_B}>
+        <L id="e3" y={1530} size={44} color={MUTED} weight={700} />
+        <L id="e4" y={1595} size={48} />
+        <L id="e5" y={1680} size={44} color={MUTED} weight={700} />
+        <L id="e6" y={1745} size={52} color={ORANGE} />
       </During>
-      <During a={eb} b={c}>
-        <Type text="solución: guardar el carrito afuera," x={540} y={1540} size={46} color={GREEN} from={eb + 10} cps={60} weight={900} />
-        <Type text="en un lugar que todos leen" x={540} y={1610} size={46} color={GREEN} from={eb + 24} cps={60} weight={900} />
-        <Type text="servidores sin memoria propia" x={540} y={1700} size={42} from={eb + 54} cps={60} weight={700} stretch={100} />
-        <Type text="= stateless" x={540} y={1760} size={46} color={MUTED} mono from={eb + 70} cps={40} />
+      <During a={S.eB_B} b={S.cap}>
+        <L id="e7" y={1540} size={46} color={GREEN} />
+        <L id="e8" y={1610} size={46} color={GREEN} />
+        <L id="e9" y={1700} size={42} weight={700} />
+        <L id="e10" y={1760} size={46} color={MUTED} mono />
       </During>
 
       {/* CAP */}
-      <During a={c} b={r}>
-        <Tag p={{ x: d1.x, y: d1.y - 10 }} text={saldo1} color={f >= c2 + 54 ? ORANGE : INK} from={c + 24} size={52} />
-        <Tag p={{ x: d2.x, y: d2.y - 10 }} text="$100" color={INK} from={c + 30} size={52} />
-        <Tag p={{ x: d1b.x, y: d1b.y + 50 }} text="copia 1" color={MUTED} from={c + 20} size={34} />
-        <Tag p={{ x: d2b.x, y: d2b.y + 50 }} text="copia 2" color={MUTED} from={c + 26} size={34} />
+      <During a={S.cap} b={S.recap}>
+        <Tag p={{ x: d1.x, y: d1.y - 10 }} text={withdrawn ? "$50" : "$100"} color={withdrawn ? ORANGE : INK} from={T.c2 + 10} size={52} />
+        <Tag p={{ x: d2.x, y: d2.y - 10 }} text="$100" color={INK} from={T.c2 + 16} size={52} />
+        <Tag p={{ x: d1b.x, y: d1b.y + 50 }} text="copia 1" color={MUTED} from={T.c2 + 6} size={34} />
+        <Tag p={{ x: d2b.x, y: d2b.y + 50 }} text="copia 2" color={MUTED} from={T.c2 + 12} size={34} />
       </During>
-      <During a={c} b={c2}>
-        <Type text="con varias máquinas," x={540} y={300} size={54} color={MUTED} from={c + 4} cps={50} weight={700} stretch={100} />
-        <Type text="tu saldo tiene COPIAS" x={540} y={395} size={70} color={BLUE} from={c + 14} cps={40} weight={900} />
-        <Type text="y se avisan los cambios por la red" x={540} y={1560} size={46} from={c + 40} cps={60} weight={700} stretch={100} />
-        <Type text="¿qué pasa si la red se corta?" x={540} y={1650} size={52} color={ORANGE} from={c + 76} cps={50} weight={900} />
+      <During a={S.cap} b={S.cB_B}>
+        <L id="c1" y={300} size={54} color={MUTED} weight={700} />
+        <L id="c2" y={395} size={70} color={BLUE} />
+        <L id="c3" y={1560} size={46} weight={700} />
+        <L id="c4" y={1650} size={52} color={ORANGE} />
       </During>
-      <During a={c2} b={r}>
-        <Type text="se corta la red" x={540} y={300} size={60} color={ORANGE} from={c2 + 4} cps={50} weight={900} />
-        <Type text="retiras $50 en la copia 1…" x={540} y={385} size={50} from={c2 + 30} cps={60} weight={700} stretch={100} />
-        <Type text="¿qué responde la copia 2?" x={540} y={1440} size={54} from={c2 + 66} cps={50} weight={900} />
-        <Type text="C) “espera” → nunca un dato falso" x={540} y={1540} size={44} color={BLUE} from={c2 + 96} cps={60} weight={900} stretch={100} />
-        <Type text="bancos, reservar el último asiento" x={540} y={1595} size={36} color={MUTED} from={c2 + 106} cps={60} weight={700} stretch={100} />
-        <Type text="A) “$100” → responde, aunque viejo" x={540} y={1675} size={44} color={GREEN} from={c2 + 126} cps={60} weight={900} stretch={100} />
-        <Type text="likes, el “visto”" x={540} y={1730} size={36} color={MUTED} from={c2 + 136} cps={60} weight={700} stretch={100} />
-        <Type text="esa elección es el teorema CAP" x={540} y={1820} size={40} from={c2 + 166} cps={60} weight={800} stretch={100} />
-        {f >= c2 + 4 && <Tag p={cutP} text="✂" color={ORANGE} from={c2 + 6} size={60} />}
+      <During a={S.cB_B} b={S.recap}>
+        <L id="c5" y={300} size={60} color={ORANGE} />
+        <L id="c6" y={385} size={50} weight={700} />
+        <L id="c7" y={1440} size={54} />
+        <L id="c8" y={1540} size={44} color={BLUE} />
+        <L id="c9" y={1595} size={36} color={MUTED} weight={700} />
+        <L id="c10" y={1675} size={44} color={GREEN} />
+        <L id="c11" y={1730} size={36} color={MUTED} weight={700} />
+        <L id="c12" y={1820} size={40} weight={800} />
+        {f >= T.c5 && <Tag p={cutP} text="✂" color={ORANGE} from={T.c5 + 2} size={60} />}
       </During>
 
       {/* RESUMEN */}
-      <During a={r} b={S.end}>
-        <Type text="en resumen" x={540} y={420} size={60} color={MUTED} from={r + 4} cps={50} weight={700} stretch={100} />
+      <During a={S.recap} b={S.end}>
+        <L id="r0" y={420} size={60} color={MUTED} weight={700} />
         {recap.map(([a, b, col], i) => {
           const y = 640 + i * 230;
-          const k = interpolate(f, [r + 14 + i * 18, r + 26 + i * 18], [0, 1], { ...C, easing: Easing.out(Easing.cubic) });
+          const k = interpolate(f, [T[a], T[a] + 12], [0, 1], { ...C, easing: Easing.out(Easing.cubic) });
           return (
             <g key={i} opacity={k} transform={`translate(0 ${(1 - k) * 40})`}>
               <rect x={90} y={y - 70} width={900} height={190} rx={28} fill={col} fillOpacity={0.12} stroke={col} strokeWidth={4} />
-              <Type text={a} x={540} y={y + 10} size={64} color={col} from={r + 16 + i * 18} cps={40} weight={900} />
-              <Type text={b} x={540} y={y + 80} size={42} color={INK} from={r + 22 + i * 18} cps={60} weight={700} stretch={100} />
+              <L id={a} y={y + 10} size={64} color={col} />
+              <L id={b} y={y + 80} size={42} weight={700} />
             </g>
           );
         })}

@@ -1,0 +1,266 @@
+{
+ "regla": "cada frase se queda en pantalla el tiempo de leerla a 15 caracteres por segundo (más lento que el estándar de subtítulos, 17), con un mínimo de 1,3 s, antes de que aparezca la siguiente; las pausas dejan ver la animación",
+ "escenas": [
+  [
+   "hook",
+   [
+    [
+     "h1",
+     "Tu app se llenó de usuarios"
+    ],
+    [
+     "h2",
+     "y el servidor ya no da más"
+    ],
+    30,
+    [
+     "h3",
+     "tienes 2 salidas"
+    ]
+   ]
+  ],
+  [
+   "vert",
+   [
+    [
+     "v1",
+     "salida 1"
+    ],
+    [
+     "v2",
+     "cambiar el carro por un BUS"
+    ],
+    50,
+    "vB_A",
+    [
+     "v3",
+     "en tecnología se llama"
+    ],
+    [
+     "v4",
+     "ESCALADO VERTICAL"
+    ],
+    [
+     "v5",
+     "más CPU y RAM a la MISMA máquina"
+    ],
+    "vB_B",
+    [
+     "v6",
+     "✓ es lo más fácil"
+    ],
+    [
+     "v7",
+     "✗ hay un tope: no existe un bus infinito"
+    ],
+    [
+     "v8",
+     "✗ si el bus se vara, nadie llega"
+    ],
+    20,
+    [
+     "v9",
+     "(“único punto de falla”)"
+    ]
+   ]
+  ],
+  [
+   "hori",
+   [
+    [
+     "z1",
+     "salida 2"
+    ],
+    [
+     "z2",
+     "una FLOTA de carros"
+    ],
+    30,
+    "zB_A",
+    [
+     "z3",
+     "y un despachador que reparte los viajes"
+    ],
+    30,
+    [
+     "z4",
+     "en tecnología:"
+    ],
+    [
+     "z5",
+     "ESCALADO HORIZONTAL"
+    ],
+    [
+     "z6",
+     "el despachador = load balancer"
+    ],
+    "zB_B",
+    [
+     "z7",
+     "✓ si un carro se vara, los otros siguen"
+    ],
+    20,
+    [
+     "z8",
+     "✓ ¿más gente? sumas más carros"
+    ],
+    [
+     "z9",
+     "✗ más piezas que coordinar"
+    ]
+   ]
+  ],
+  [
+   "estado",
+   [
+    [
+     "e1",
+     "pero hay una trampa:"
+    ],
+    [
+     "e2",
+     "¿dónde queda tu carrito?"
+    ],
+    "eB_A",
+    [
+     "e3",
+     "1. agregas un producto:"
+    ],
+    [
+     "e4",
+     "se guarda en el servidor 1"
+    ],
+    [
+     "e5",
+     "2. tu siguiente clic cae en el 2:"
+    ],
+    [
+     "e6",
+     "el carrito sale vacío"
+    ],
+    20,
+    "eB_B",
+    [
+     "e7",
+     "solución: guardar el carrito afuera,"
+    ],
+    [
+     "e8",
+     "en un lugar que todos leen"
+    ],
+    20,
+    [
+     "e9",
+     "servidores sin memoria propia"
+    ],
+    [
+     "e10",
+     "= stateless"
+    ]
+   ]
+  ],
+  [
+   "cap",
+   [
+    [
+     "c1",
+     "con varias máquinas,"
+    ],
+    [
+     "c2",
+     "tu saldo tiene COPIAS"
+    ],
+    [
+     "c3",
+     "y se avisan los cambios por la red"
+    ],
+    20,
+    [
+     "c4",
+     "¿qué pasa si la red se corta?"
+    ],
+    "cB_B",
+    [
+     "c5",
+     "se corta la red"
+    ],
+    [
+     "c6",
+     "retiras $50 en la copia 1…"
+    ],
+    20,
+    [
+     "c7",
+     "¿qué responde la copia 2?"
+    ],
+    [
+     "c8",
+     "C) “espera” → nunca un dato falso"
+    ],
+    [
+     "c9",
+     "bancos, reservar el último asiento"
+    ],
+    [
+     "c10",
+     "A) “$100” → responde, aunque viejo"
+    ],
+    [
+     "c11",
+     "likes, el “visto”"
+    ],
+    [
+     "c12",
+     "esa elección es el teorema CAP"
+    ]
+   ]
+  ],
+  [
+   "recap",
+   [
+    [
+     "r0",
+     "en resumen"
+    ],
+    [
+     "r1a",
+     "VERTICAL"
+    ],
+    [
+     "r1b",
+     "una máquina más grande"
+    ],
+    [
+     "r2a",
+     "HORIZONTAL"
+    ],
+    [
+     "r2b",
+     "más máquinas + load balancer"
+    ],
+    [
+     "r3a",
+     "STATELESS"
+    ],
+    [
+     "r3b",
+     "los datos del usuario van afuera"
+    ],
+    [
+     "r4a",
+     "CAP"
+    ],
+    [
+     "r4b",
+     "si la red falla: dato exacto o respuesta"
+    ]
+   ]
+  ],
+  [
+   "end",
+   [
+    150
+   ]
+  ]
+ ]
+}
