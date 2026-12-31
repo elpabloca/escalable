@@ -32,6 +32,16 @@ import {
   ScaleCompareFigure,
   TypicalArchFigure,
 } from "@/components/illustrations/ScalingFigures";
+import EnvelopeCalculator from "@/components/interactive/EnvelopeCalculator";
+import {
+  DailyTrafficFigure,
+  DayClockFigure,
+  EnvelopeFigure,
+  InstagramFlowFigure,
+  NumbersToDesignFigure,
+  ReadWriteBalanceFigure,
+  StorageStairsFigure,
+} from "@/components/illustrations/EstimationFigures";
 import { IgConsistency, IgFunctional, IgNonFunctional } from "@/components/stories/InstagramAnswer";
 
 function textOf(node: ReactNode): string {
@@ -85,6 +95,14 @@ const components: MDXComponents = {
   TypicalArchFigure,
   CapTriangleFigure,
   CapExamplesFigure,
+  EnvelopeCalculator,
+  EnvelopeFigure,
+  StorageStairsFigure,
+  DayClockFigure,
+  DailyTrafficFigure,
+  InstagramFlowFigure,
+  ReadWriteBalanceFigure,
+  NumbersToDesignFigure,
   h2: ({ children, ...props }) => (
     <h2 id={slugify(textOf(children))} className="mt-16 mb-4 scroll-mt-24 font-display text-3xl font-bold tracking-tight text-balance" {...props}>
       {children}

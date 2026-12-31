@@ -72,6 +72,15 @@ export const tracks: Track[] = [
         note: "Ejercicio: el carrito que desaparece y C o A para boletas, YouTube y Nequi.",
       },
       {
+        slug: "estimaciones",
+        title: "Estimaciones back-of-the-envelope",
+        summary:
+          "Cuentas rápidas con números redondos para saber el tamaño de un sistema antes de diseñarlo, el ejemplo completo de Instagram y una calculadora para practicar.",
+        minutes: 35,
+        topics: ["1 día ≈ 100 000 s", "Unidades de almacenamiento", "Pico vs promedio", "Relación lectura/escritura", "De números a decisiones"],
+        note: "Ejercicio: la estimación de Twitter.",
+      },
+      {
         slug: "fundamentos",
         title: "Fundamentos: pensar en escala",
         summary:
