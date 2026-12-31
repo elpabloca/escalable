@@ -1,0 +1,154 @@
+## El problema
+
+"Diseña Instagram." ¿Cuántos servidores pones? ¿Las fotos van en la base de datos? ¿Hace falta caché? Sin números, cualquier respuesta es una adivinanza. Con 100 peticiones por segundo te basta un servidor; con 100 000 necesitas otra arquitectura completa.
+
+Las **estimaciones back-of-the-envelope** son cálculos rápidos y aproximados, como los que harías en el reverso de un sobre, para saber el tamaño de un sistema **antes** de diseñarlo. No buscas exactitud: buscas el **orden de magnitud**.
+
+<EnvelopeFigure />
+
+<Callout type="idea" title="Analogía: una mudanza">
+  Antes de una mudanza no cuentas cada cuchara. Calculas por encima: "son unas 30 cajas y una nevera". Con eso sabes si te alcanza un carro o necesitas un camión. Equivocarte entre 28 y 32 cajas no cambia nada; equivocarte entre 30 y 300 sí.
+</Callout>
+
+## Para qué sirven en una entrevista
+
+Para **justificar decisiones**. Un número sin decisión no sirve de nada; una decisión sin número suena a adivinanza. Fíjate en cómo suenan juntos:
+
+- "Como son 250 000 lecturas por segundo, **necesito caché**."
+- "Como son 180 PB, las fotos van a **almacenamiento de objetos** y no a la base de datos."
+
+La regla de oro: **si un cálculo no va a cambiar ninguna decisión, sáltalo.**
+
+## Las herramientas
+
+Son pocas y se usan siempre. Vale la pena tenerlas de memoria.
+
+### 1 día ≈ 100 000 segundos
+
+<DayClockFigure />
+
+### Las escalas de almacenamiento
+
+<StorageStairsFigure />
+
+| Cosa | Tamaño típico |
+| --- | --- |
+| Texto corto (un tweet, un mensaje) | ~300 bytes |
+| Una fila de metadatos | ~1 KB |
+| Una miniatura | ~200 KB |
+| Una foto | ~2 MB |
+| Un minuto de video | ~50 MB |
+
+### El pico y la capacidad de un servidor
+
+<DailyTrafficFigure />
+
+- **Pico ≈ 2 o 3 veces el promedio.** En esta lección usamos 3.
+- **Un servidor** atiende unos **miles de peticiones simples por segundo**. Para las cuentas usamos 5 000.
+
+<Quiz
+  question="Tu app recibe 20 millones de peticiones al día. ¿Cuántas por segundo, en promedio?"
+  options={[
+    { text: "Unas 20", why: "Dividiste entre 1 000 000. Un día tiene unos 100 000 segundos, no un millón." },
+    { text: "Unas 200", correct: true, why: "20 000 000 ÷ 100 000 = 200. Quitar cinco ceros: esa es la gracia de redondear el día." },
+    { text: "Unas 20 000", why: "Eso sería dividir entre 1 000. Un día tiene unos 100 000 segundos." },
+  ]}
+/>
+
+## Ejemplo resuelto: Instagram
+
+En la entrevista, los supuestos **se dicen en voz alta** antes de calcular. Para Instagram:
+
+- 500 millones de usuarios diarios.
+- Cada uno ve 50 fotos al día.
+- 1 de cada 10 sube una foto al día.
+
+<InstagramFlowFigure />
+
+Paso a paso:
+
+1. **Escrituras por segundo:** 500 M × 0,1 = 50 M fotos al día. 50 M ÷ 100 000 s = **500 subidas por segundo** (pico ~1 500).
+2. **Lecturas por segundo:** 500 M × 50 = 25 000 M vistas al día. 25 000 M ÷ 100 000 = **250 000 lecturas por segundo**.
+3. **Relación lectura/escritura:** 250 000 ÷ 500 = **500 a 1**. Es un sistema de lectura intensiva.
+4. **Almacenamiento de fotos:** 50 M × 2 MB = 100 TB al día. × 365 ≈ 36 PB al año. En 5 años, **~180 PB**.
+5. **Metadatos:** 50 M × 1 KB = 50 GB al día, **~90 TB en 5 años**.
+
+<ReadWriteBalanceFigure />
+
+## Lo que concluyes
+
+Los números solos no valen nada en la entrevista. Lo que vale es lo que **decides** con ellos:
+
+| Número | Decisión |
+| --- | --- |
+| 500 : 1 de lectura | Caché y CDN son obligatorios |
+| 180 PB de fotos | Almacenamiento de objetos (tipo S3), nunca en la base de datos |
+| 90 TB de metadatos | Una base de datos normal, quizá con réplicas de lectura |
+| 250 000 lecturas/s ÷ 5 000 por servidor | Del orden de 50 servidores solo para lecturas (unos 150 en el pico), si no hubiera caché |
+
+<NumbersToDesignFigure />
+
+## Calculadora de estimaciones
+
+Mueve los controles y mira cómo cambian los números y las conclusiones. Usa las mismas reglas de la lección: 1 día ≈ 100 000 s, pico = 3 × promedio y 5 000 peticiones por segundo por servidor.
+
+<EnvelopeCalculator />
+
+<Callout type="reto" title="Retos">
+  1. Con **Instagram**, confirma los números del ejemplo: 500 subidas/s, 250 000 lecturas/s, 500 : 1 y unos 180 PB en 5 años. La calculadora pide 150 servidores, no 50: ¿por qué? (Pista: mira qué lecturas usa.)
+  2. Cambia el tamaño de **Foto** a **Miniatura**. ¿Cuánto baja el almacenamiento total? ¿Cambia la conclusión? Por eso se guardan varias versiones de cada foto y se sirve la más pequeña que sirva.
+  3. Baja los usuarios hasta que aparezca **"Cabe en un solo servidor"**. ¿Con cuántos usuarios diarios pasa? Es más de lo que la mayoría de startups imagina.
+  4. Elige **Acortador de URLs**. ¿Es de lectura o de escritura intensiva? ¿Qué pieza agregarías primero?
+  5. Sube las escrituras por usuario y baja las lecturas hasta que la relación lectura/escritura baje de 1 : 1. ¿Qué tipo de sistema se parece a eso? (Piensa en logs o en un chat.)
+</Callout>
+
+## Errores comunes
+
+<Callout type="ojo" title="Lo que no hay que hacer">
+  1. **Pasar 10 minutos en cuentas exactas.** 86 400 o 100 000 da igual; el entrevistador quiere ver el razonamiento, no la calculadora.
+  2. **Olvidar decir los supuestos.** Si no los dices, nadie puede seguir ni corregir tu cuenta.
+  3. **Calcular cosas que no usas después.** Cada número debe terminar en una decisión.
+</Callout>
+
+<Quiz
+  question="Calculaste 2 PB de videos al año. ¿Qué haces con ese número?"
+  options={[
+    { text: "Lo anoto y sigo con el siguiente cálculo", why: "Un número que no termina en una decisión es tiempo perdido en la entrevista." },
+    { text: "Digo que los videos van a almacenamiento de objetos, con CDN para servirlos, y los metadatos a la base de datos", correct: true, why: "Eso es convertir el número en una decisión de diseño, que es lo que se evalúa." },
+    { text: "Lo recalculo con 86 400 segundos para que sea exacto", why: "La diferencia es de un 15 %. No cambia ninguna decisión." },
+  ]}
+/>
+
+## Ejercicio: Twitter
+
+Haz la estimación completa en papel, diciendo los supuestos como si estuvieras en la entrevista. Después compruébala con la calculadora.
+
+**Supuestos:** 100 millones de usuarios diarios. Cada usuario publica 2 tweets al día y lee 100. Un tweet de texto pesa 300 bytes y el 20 % de los tweets lleva una imagen de 500 KB.
+
+Calcula:
+
+1. Tweets publicados por segundo (promedio y pico).
+2. Tweets leídos por segundo y la relación lectura/escritura.
+3. Almacenamiento por día: texto e imágenes por separado.
+4. Almacenamiento total en 5 años.
+5. Una conclusión de diseño a partir de tus números.
+
+## Para la entrevista
+
+<Callout type="entrevista" title="Cómo hacer la estimación en voz alta">
+  “Voy a hacer una estimación rápida con números redondos. Supongo 500 millones de usuarios diarios, que ven 50 fotos y 1 de cada 10 sube una. Eso da unas 500 subidas por segundo y 250 000 lecturas, 500 a 1. Con esa relación, el diseño gira alrededor de la caché y la CDN. Las fotos suman unos 180 PB en 5 años, así que van a almacenamiento de objetos, y los metadatos, unos 90 TB, caben en una base de datos con réplicas de lectura.”
+</Callout>
+
+## Conexión con AWS
+
+- **S3** es el almacenamiento de objetos: guarda petabytes sin que tengas que pensar en discos, a unos pocos centavos de dólar por GB al mes.
+- **CloudFront** es la CDN que sirve esas fotos desde cerca del usuario, para que las 250 000 lecturas no lleguen a tus servidores.
+- **ElastiCache** es la caché en memoria para los metadatos más leídos.
+- **RDS** o **Aurora** con réplicas de lectura guardan los metadatos. Con 90 TB ya conviene revisar el límite de almacenamiento del servicio y planear el particionado.
+- La **AWS Pricing Calculator** sirve para la misma estimación, en dólares: con los números de almacenamiento y tráfico te dice cuánto costaría al mes.
+
+## Para leer
+
+[System Design Primer](https://github.com/donnemartin/system-design-primer) (30 a 40 min), secciones "Powers of two table" y "Latency numbers every programmer should know", y en el apéndice, "Back-of-the-envelope calculations".
+
+**En resumen:** estima con números redondos (1 día ≈ 100 000 s, pico ≈ 3×, un servidor ≈ miles de peticiones por segundo), di los supuestos en voz alta, y convierte cada número en una decisión: la relación lectura/escritura decide la caché, el almacenamiento decide dónde van los archivos y las peticiones por segundo deciden cuántos servidores.
